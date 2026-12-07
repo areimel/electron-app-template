@@ -129,17 +129,10 @@ html, body, #root { height: 100%; }
   padding: 0 var(--sp-5);
 }
 .title-block-sheet { font-weight: var(--fw-medium); }
-<<<<<<< HEAD
 .title-block-count { color: var(--text-muted); }
 .title-block-state { color: var(--tone-text); }
 .title-block-state.is-unsaved { --tone-text: var(--text); font-weight: var(--fw-medium); }
 .title-block-state.is-error { font-weight: var(--fw-medium); }
-=======
-.title-block-count, .title-block-state { color: var(--text-muted); }
-.title-block-state.is-unsaved { color: var(--text); font-weight: var(--fw-medium); }
-.title-block-state.is-error { color: var(--danger-text); font-weight: var(--fw-medium); }
-.title-block-state.is-saved { color: var(--success); }
->>>>>>> worktree-agent-abf7388ba1ef3b7fd
 @media (max-width: 760px) { .title-block-count { display: none; } }
 
 /* Home: the sheet index on a drafting grid */
@@ -217,3 +210,11 @@ html, body, #root { height: 100%; }
 /* Error boundary fallback */
 .error-sheet { display: grid; place-items: center; padding: var(--sp-5); }
 .error-sheet-actions { display: flex; gap: var(--sp-2); justify-content: center; margin-top: var(--sp-3); }
+
+.titlebar-appearance { min-width: 20rem; }
+.titlebar-appearance-head { margin: 0; padding-bottom: var(--sp-2); border-bottom: 1px solid var(--line); color: var(--text-muted); }
+.titlebar-appearance .dropdown-menu { right: 0; left: auto; }
+/* ThemeControls is also used in Settings, so its layout lives here, where it is always loaded. */
+.settings-theme-controls { display: flex; flex-direction: column; gap: var(--sp-4); }
+.settings-theme-controls.is-compact { gap: var(--sp-3); }
+.titlebar-appearance .field { grid-template-columns: 1fr auto; align-items: center; column-gap: var(--sp-3); }
