@@ -129,17 +129,10 @@ html, body, #root { height: 100%; }
   padding: 0 var(--sp-5);
 }
 .title-block-sheet { font-weight: var(--fw-medium); }
-<<<<<<< HEAD
 .title-block-count { color: var(--text-muted); }
 .title-block-state { color: var(--tone-text); }
 .title-block-state.is-unsaved { --tone-text: var(--text); font-weight: var(--fw-medium); }
 .title-block-state.is-error { font-weight: var(--fw-medium); }
-=======
-.title-block-count, .title-block-state { color: var(--text-muted); }
-.title-block-state.is-unsaved { color: var(--text); font-weight: var(--fw-medium); }
-.title-block-state.is-error { color: var(--danger-text); font-weight: var(--fw-medium); }
-.title-block-state.is-saved { color: var(--success); }
->>>>>>> worktree-agent-abf7388ba1ef3b7fd
 @media (max-width: 760px) { .title-block-count { display: none; } }
 
 /* Home: the sheet index on a drafting grid */
