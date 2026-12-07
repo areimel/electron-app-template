@@ -1,9 +1,10 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { brand } from "../shared/brand";
 import { countOf, expect, expectText, test } from "./app";
 
 // The SQLite backend (dev override APP_STORE_BACKEND=sqlite): JSON import on first open, and a damaged database.
-const DB = "electron-app-template.db";
+const DB = `${brand.packageName}.db`;   // electron/store/backends/sqlite.ts
 const COLLECTIONS = ["notes", "tasks", "snippets"];
 const names = (dir: string): string[] => readdirSync(dir);
 const migrated = (dir: string): string[] => names(dir).filter((n) => /\.json\.migrated-\d+$/.test(n)).sort();
