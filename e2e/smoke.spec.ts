@@ -1,11 +1,10 @@
-import { APPS } from "../renderer/apps/registry";
-import { expect, expectText, openApp, test } from "./app";
+import { DEMOS, expect, expectText, openApp, test } from "./app";
 
 // Smoke test: the real app starts on a seeded profile, shows the sheet index and opens a deep link.
 test("home lists every demo", async ({ launch }) => {
   const { page } = await launch();
   await expect(page.getByRole("list", { name: "Sheet index" })).toBeVisible();
-  for (const a of APPS) await expect(page.locator(".sheet-name", { hasText: new RegExp(`^${a.name}$`) })).toBeVisible();
+  for (const name of DEMOS) await expect(page.locator(".sheet-name", { hasText: new RegExp(`^${name}$`) })).toBeVisible();
 });
 
 test("a deep link opens Notes with the seeded notes", async ({ launch }) => {
