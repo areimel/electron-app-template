@@ -14,8 +14,8 @@ The id must match `^[a-z][a-z0-9-]{0,31}$`. It is also the prefix of the app's c
 | `renderer/apps/habits/habitsModel.ts` | pure logic (filtering, sorting, labels) |
 | `tests/apps/habitsModel.test.ts` | tests for the model |
 | `renderer/components/common/Icon.tsx` | one path in `PATHS` for the sheet icon |
-| `renderer/apps/registry.ts` | one import and one array entry |
-| `tests/registry.test.ts` | the expected id list (line 7) |
+| `renderer/apps/registry.ts` | one import and one entry in `BASE_APPS` |
+| `tests/registry.test.ts` | the expected `BASE_APPS` id list |
 
 ## Steps
 
@@ -45,11 +45,12 @@ The id must match `^[a-z][a-z0-9-]{0,31}$`. It is also the prefix of the app's c
    - `useCommandHandlers({ "habits.new": createHabit })`: handlers for the commands you declared. A command without a handler does nothing and is hidden from the palette.
    - `useNavigationGuard(message | null)`: while a message is set, leaving the sheet or closing the window asks first. Use it for unsaved work.
 5. **Commands.** A command has `keys` (plain keys the page handles, such as `["n"]`, ignored while a text field has focus) and/or an `accelerator` (`CmdOrCtrl+N`, handled by the native menu). Ids must start with `habits.`; keys and accelerators must not repeat any in the shell or in the same app (`tests/registry.test.ts` checks). Limits: 30 commands per app, 20 apps in the menu. See `add-a-command.md`.
-6. **Registry.** In `renderer/apps/registry.ts` add `import { habits } from "./habits";` and append `habits` to `APPS`. Order is the sheet number; only the first nine get `Ctrl/Cmd+1..9`.
-7. **Test list.** In `tests/registry.test.ts`, add `"habits"` to the array in the "has the eight demos in sheet order" test (and rename the test).
+6. **Registry.** In `renderer/apps/registry.ts` add `import { habits } from "./habits";` and append `habits` to `BASE_APPS`. Order is the sheet number; only the first nine get `Ctrl/Cmd+1..9`. `DEV_APPS` holds dev-only sheets (the styleguide) that go last and are left out of release builds (`__STYLEGUIDE__`); a sheet for the owner's own use is not one of them.
+7. **Test list.** In `tests/registry.test.ts`, add `"habits"` to the expected `BASE_APPS` array and rename the test (it says "eight").
 8. **Model test.** Put branching logic in `habitsModel.ts` and test it in `tests/apps/habitsModel.test.ts` (see `tests/apps/notesModel.test.ts`).
-9. **Saved records:** `add-a-stored-collection.md`. **Main-process work:** `add-an-ipc-channel.md`.
-10. **Website:** the demo list on the site is in `website/src/config/content.ts`; add the app there if the site should show it.
+9. **Common components.** If the app adds a component to `renderer/components/common/`, it also needs a styleguide sheet at `renderer/apps/styleguide/entries/components/<Name>.tsx`. `tests/styleguideCoverage.test.ts` fails until it has one. See `styleguide.md`.
+10. **Saved records:** `add-a-stored-collection.md` (under SQLite, a `TableDef` and a migration too). **Main-process work:** `add-an-ipc-channel.md`.
+11. **Website:** the demo list on the site is in `website/src/config/content.ts`; add the app there if the site should show it.
 
 ## Checklist
 
@@ -57,4 +58,4 @@ The id must match `^[a-z][a-z0-9-]{0,31}$`. It is also the prefix of the app's c
 - [ ] `pnpm dev`: the sheet appears on the home menu and in the rail, opens from the palette (`Ctrl/Cmd+K`) and from `Ctrl/Cmd+<number>`
 - [ ] shortcuts and menu items appear under the app's group in the `?` help and the native menu
 - [ ] empty, loading and error states are drawn (copy says what happened and what to do)
-- [ ] works in all three themes, light and dark (Settings)
+- [ ] works in every theme, soft and hard, light and dark (Settings > Appearance; the styleguide's Palettes sheet shows each one). `pnpm theme:check` passes if you touched theme tokens.
