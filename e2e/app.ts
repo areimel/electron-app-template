@@ -2,7 +2,7 @@ import { _electron as electron, test as base, type ElectronApplication, type Pag
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { DISPLAY_NUM, PREFIX, dropLock, ensureDisplay, takeLock } from "../scripts/lib/display.mjs";
+import { DISPLAY_NUM, PREFIX, displayEnv, dropLock, ensureDisplay, takeLock } from "../scripts/lib/display.mjs";
 import { seedProfile } from "../scripts/lib/seed.mjs";
 
 const ROOT = resolve(__dirname, "..");
@@ -46,7 +46,7 @@ export const test = base.extend<Fixtures, { display: void }>({
     const held: { app: ElectronApplication | null } = { app: null };
     const start = async (link?: string): Promise<Running> => {
       await held.app?.close().catch(() => undefined);
-      const env = { ...process.env, DISPLAY: `:${DISPLAY_NUM}`, APP_WINDOW_BOUNDS: "1280x800" } as Record<string, string>;
+      const env = { ...process.env, ...displayEnv(), APP_WINDOW_BOUNDS: "1280x800" } as Record<string, string>;
       delete env.WAYLAND_DISPLAY;
       const app = await electron.launch({
         executablePath: require("electron") as string,

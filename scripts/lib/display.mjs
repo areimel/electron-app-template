@@ -1,6 +1,7 @@
 // The nested X display (Xephyr, or Xvfb as a fallback) every capture and e2e window runs in, and the lock that serialises users of it.
 // No top-level side effects: importing this starts nothing.
 import { spawn, spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -22,6 +23,21 @@ export const PREFIX = field("packageName") || "app";
 const TITLE = `${field("name") || "App"} test windows`;
 const SOCKET = `/tmp/.X11-unix/X${DISPLAY_NUM}`;
 const LOCK = join(tmpdir(), `${PREFIX}-capture-${DISPLAY_NUM}.lock`);
+// The server only admits clients holding this cookie (no "-ac"), so other local users cannot draw on or read the
+// nested screen. The file is created owner-only; clients find it through XAUTHORITY (see displayEnv).
+const AUTH = join(tmpdir(), `${PREFIX}-xauth-${DISPLAY_NUM}`);
+
+/** DISPLAY and XAUTHORITY for a process that should draw on the nested display. */
+export function displayEnv() {
+  return { DISPLAY: `:${DISPLAY_NUM}`, XAUTHORITY: AUTH };
+}
+
+function writeCookie() {
+  rmSync(AUTH, { force: true });
+  writeFileSync(AUTH, "", { mode: 0o600 });
+  const r = spawnSync("xauth", ["-f", AUTH, "add", `:${DISPLAY_NUM}`, ".", randomBytes(16).toString("hex")], { stdio: "ignore" });
+  if (r.status !== 0) throw new Error("xauth is not installed or failed (Debian/Ubuntu: xauth)");
+}
 
 export const SCREEN_SIZE = SCREEN.split("+")[0].split("x").map(Number);
 
@@ -29,7 +45,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** True when an X server answers on the nested display (a socket file alone can be a crashed server's). */
 export function displayAlive() {
-  return existsSync(SOCKET) && spawnSync("xdpyinfo", ["-display", `:${DISPLAY_NUM}`], { stdio: "ignore" }).status === 0;
+  if (!existsSync(SOCKET) || !existsSync(AUTH)) return false;
+  return spawnSync("xdpyinfo", ["-display", `:${DISPLAY_NUM}`], { stdio: "ignore", env: { ...process.env, ...displayEnv() } }).status === 0;
 }
 
 function clearDeadDisplay() {
@@ -40,15 +57,18 @@ function clearDeadDisplay() {
 /** Starts the nested display when it is not up. Throws an Error with a readable message on failure. */
 export async function ensureDisplay() {
   if (displayAlive()) return;
+  // Not answering us: a crashed server, or one started without our cookie. Stop it and start clean.
+  spawnSync("pkill", ["-f", `^(Xephyr|Xvfb) :${DISPLAY_NUM} `]);
   clearDeadDisplay();
   const has = (bin) => spawnSync("sh", ["-c", `command -v ${bin}`], { stdio: "ignore" }).status === 0;
   const wantXvfb = process.env.APP_CAPTURE_XVFB === "1" || Boolean(process.env.CI);
   const useXephyr = has("Xephyr") && !wantXvfb;
   if (!useXephyr && !has("Xvfb")) throw new Error("neither Xephyr nor Xvfb is installed (Debian/Ubuntu: xserver-xephyr, xvfb)");
+  writeCookie();
   const [size] = SCREEN.split("+");
   const [bin, args] = useXephyr
-    ? ["Xephyr", [`:${DISPLAY_NUM}`, "-screen", SCREEN, "-ac", "-br", "-no-host-grab", "-title", TITLE]]
-    : ["Xvfb", [`:${DISPLAY_NUM}`, "-screen", "0", `${size}x24`, "-nolisten", "tcp"]];
+    ? ["Xephyr", [`:${DISPLAY_NUM}`, "-screen", SCREEN, "-auth", AUTH, "-nolisten", "tcp", "-br", "-no-host-grab", "-title", TITLE]]
+    : ["Xvfb", [`:${DISPLAY_NUM}`, "-screen", "0", `${size}x24`, "-auth", AUTH, "-nolisten", "tcp"]];
   const child = spawn(bin, args, { detached: true, stdio: "ignore" });
   child.unref();
   for (let i = 0; i < 50 && !displayAlive(); i++) await sleep(100);
@@ -92,5 +112,6 @@ export function dropLock() {
 export function stopDisplay() {
   const r = spawnSync("pkill", ["-f", `^(Xephyr|Xvfb) :${DISPLAY_NUM} `]);
   clearDeadDisplay();
+  rmSync(AUTH, { force: true });
   return r.status === 0 ? `stopped display :${DISPLAY_NUM}` : `display :${DISPLAY_NUM} was not running`;
 }

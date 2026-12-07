@@ -17,7 +17,7 @@ import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DISPLAY_NUM, PREFIX, SCREEN_SIZE, dropLock, ensureDisplay, stopDisplay, takeLock } from "./lib/display.mjs";
+import { DISPLAY_NUM, PREFIX, displayEnv, SCREEN_SIZE, dropLock, ensureDisplay, stopDisplay, takeLock } from "./lib/display.mjs";
 import { seedProfile } from "./lib/seed.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -79,7 +79,7 @@ try {
 const profile = makeProfile(o);
 
 // Only the nested display is reachable: no Wayland socket, X11 forced.
-const env = { ...process.env, DISPLAY: `:${DISPLAY_NUM}`, APP_CAPTURE: resolve(o.out), APP_CAPTURE_SIZE: size, APP_CAPTURE_DELAY: o.delay || "4000" };
+const env = { ...process.env, ...displayEnv(), APP_CAPTURE: resolve(o.out), APP_CAPTURE_SIZE: size, APP_CAPTURE_DELAY: o.delay || "4000" };
 delete env.WAYLAND_DISPLAY;
 if (o.eval) env.APP_CAPTURE_EVAL = o.eval;
 if (o.keys) env.APP_CAPTURE_KEYS = o.keys;
