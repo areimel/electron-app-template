@@ -80,7 +80,7 @@ export function AppShell() {
       <div className="shell" data-view={route.view}>
         <TitleBar
           name={name} mode={mode} hintOf={hintOf} paletteKey={keyFor(commands, "shell.palette")} onPalette={togglePalette}
-          onCycleMode={() => registry.run("shell.cycleMode")} onSettings={() => navigate({ type: "settings" })}
+          onSettings={() => navigate({ type: "settings" })}
         />
         {route.view !== "home" && <Rail apps={APPS} route={route} hintOf={hintOf} navigate={navigate} />}
         <main className="shell-content" id="content">{content}</main>
