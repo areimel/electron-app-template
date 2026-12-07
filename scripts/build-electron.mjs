@@ -7,7 +7,7 @@ const options = {
   platform: "node",
   format: "cjs",
   target: "node22",
-  external: ["electron"],
+  external: ["electron", "node:sqlite"],
   sourcemap: true,
 };
 

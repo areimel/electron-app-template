@@ -2,7 +2,9 @@
 // and backends/sqlite.ts. Everything else (collection.ts, settings.ts, dataTransfer.ts) sees only this interface.
 import type { CollectionSpec } from "../../shared/collections/base";
 import type { CollectionIo } from "./collectionCore";
+import { resolveStoreBackend } from "./config";
 import { createJsonBackend } from "./backends/json";
+import { createSqliteBackend } from "./backends/sqlite";
 
 /** What the settings store reads and writes: `{ version, values }`, the values kept as they are (healed by shared/settings). */
 export interface SettingsEnvelope { version: number; values: Record<string, unknown> }
@@ -29,7 +31,7 @@ export interface StoreBackend {
 
 let backend: StoreBackend | null = null;
 
-/** Chosen once, on first use. */
+/** Chosen once, on first use, from the config. */
 export function getBackend(): StoreBackend {
-  return (backend ??= createJsonBackend());
+  return (backend ??= resolveStoreBackend() === "sqlite" ? createSqliteBackend() : createJsonBackend());
 }
