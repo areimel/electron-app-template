@@ -34,7 +34,7 @@ export function displayEnv() {
 
 function writeCookie() {
   rmSync(AUTH, { force: true });
-  writeFileSync(AUTH, "", { mode: 0o600 });
+  writeFileSync(AUTH, "", { mode: 0o600, flag: "wx" });   // wx: never follow a file or link planted at the path
   const r = spawnSync("xauth", ["-f", AUTH, "add", `:${DISPLAY_NUM}`, ".", randomBytes(16).toString("hex")], { stdio: "ignore" });
   if (r.status !== 0) throw new Error("xauth is not installed or failed (Debian/Ubuntu: xauth)");
 }

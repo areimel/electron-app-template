@@ -21,7 +21,7 @@ CREATE TABLE notes (
 
 CREATE TABLE tasks (
   ${ID}, ${STAMPS},
-  title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 500),
+  title TEXT NOT NULL CHECK (title <> '' AND length(title) <= 500),
   ${BOOL("done")},
   ${DATE("due")}
 );
@@ -29,7 +29,7 @@ CREATE TABLE tasks (
 CREATE TABLE snippets (
   ${ID}, ${STAMPS},
   label TEXT NOT NULL DEFAULT '' CHECK (length(label) <= 100),
-  text TEXT NOT NULL CHECK (length(text) BETWEEN 1 AND 20000)
+  text TEXT NOT NULL CHECK (text <> '' AND length(text) <= 20000)
 );
 `;
 

@@ -22,6 +22,15 @@ const sqlite: Make = () => {
 };
 
 describe.each([["memory", memory], ["sqlite", sqlite]] as const)("collection over %s", (_name, make) => {
+  it("drops NUL characters (SQLite text ends at one) and round-trips the rest", () => {
+    const store = make();
+    const c = createCollection(tasks, store.io());
+    expect(() => c.create({ title: "\u0000" })).toThrow("Invalid tasks record");
+    const t = c.create({ title: "a\u0000b" });
+    expect(t.title).toBe("ab");
+    expect(createCollection(tasks, store.io()).list()).toEqual([t]);
+  });
+
   it("creates with defaults, id and timestamps; a second collection over the same storage sees it", () => {
     const store = make();
     const c = createCollection(tasks, store.io());

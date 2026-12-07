@@ -30,9 +30,11 @@ export async function stubDialogs(app: ElectronApplication, paths: { save?: stri
 export const test = base.extend<Fixtures, { display: void }>({
   // Windows only ever open on the nested Xephyr display, and one test run at a time holds it.
   display: [async ({}, use) => {
-    await ensureDisplay();
-    await takeLock();
-    try { await use(); } finally { dropLock(); }
+    await takeLock();   // before starting the display, so two cold starts cannot stop each other's server
+    try {
+      await ensureDisplay();
+      await use();
+    } finally { dropLock(); }
   }, { scope: "worker", auto: true }],
 
   seed: ["seeded", { option: true }],

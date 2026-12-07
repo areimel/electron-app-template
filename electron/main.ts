@@ -1,4 +1,4 @@
-import { app, protocol } from "electron";
+import { app, dialog, protocol } from "electron";
 import { brand } from "../shared/brand";
 import { setupDevCapture } from "./devCapture";
 import { deliverDeepLink, markRendererGone, registerDeepLinks } from "./features/deepLink";
@@ -20,7 +20,11 @@ function shutdown(): void {
   setPreventSleep(false);
   clearServed();
   shutdownTimer();
-  getBackend().close();   // after the timer: nothing writes to the store past this point
+}
+
+/** Last of all, once the windows are gone (will-quit) or on a signal: a page still open could save into it. */
+function closeStore(): void {
+  getBackend().close();
 }
 
 function openMainWindow(): void {
@@ -51,10 +55,11 @@ if (!app.requestSingleInstanceLock()) {
   app.on("open-file", (e, path) => { e.preventDefault(); queueLaunchFile(path); }); // macOS
   app.on("activate", () => { if (!getWindow()) openMainWindow(); });                // macOS dock click
   app.on("before-quit", (e) => { handleBeforeQuit(e); if (!e.defaultPrevented) shutdown(); });
+  app.on("will-quit", closeStore);
   // The app stays alive without a window on macOS only. With close-to-tray the window is hidden, not closed.
   app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
   for (const sig of ["SIGINT", "SIGTERM"] as const) {
-    process.on(sig, () => { shutdown(); app.exit(0); });
+    process.on(sig, () => { shutdown(); closeStore(); app.exit(0); });
   }
   registerDeepLinks(deliverDeepLink);
 
@@ -64,7 +69,16 @@ if (!app.requestSingleInstanceLock()) {
     registerMediaProtocol();
     const dev = process.env.VITE_DEV_SERVER_URL;
     if (dev) applyDevCsp(dev); else registerAppProtocol();
-    registerIpc();
+    try {
+      registerIpc();   // opens the store (with SQLite, the database file)
+    } catch (e) {
+      // A store that cannot be opened at all (permissions, a locked or unreadable database) would leave a window
+      // with no handlers: say so and stop instead.
+      log.error("main", "Could not open the app data", e);
+      dialog.showErrorBox(`${brand.name} could not open its data`, e instanceof Error ? e.message : String(e));
+      app.exit(1);
+      return;
+    }
     openMainWindow();
     applySettingsToNative();
     const win = getWindow();

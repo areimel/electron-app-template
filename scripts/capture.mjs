@@ -71,9 +71,12 @@ const [sw, sh] = SCREEN_SIZE;
 if (!(w > 0 && h > 0)) fail(`bad --size ${size}`);
 if (w > sw || h > sh) fail(`--size ${size} is larger than the nested screen ${sw}x${sh}`);
 
+// The lock first: two users starting a cold display at once would stop each other's server.
 try {
+  await takeLock();
   await ensureDisplay();
 } catch (e) {
+  dropLock();
   fail(e.message);
 }
 const profile = makeProfile(o);
@@ -86,11 +89,6 @@ if (o.keys) env.APP_CAPTURE_KEYS = o.keys;
 
 const electron = join(ROOT, "node_modules/.bin/electron");
 const args = ["--no-sandbox", "--ozone-platform=x11", `--user-data-dir=${profile}`, ROOT, ...(o.link ? [o.link] : [])];
-try {
-  await takeLock();
-} catch (e) {
-  fail(e.message);
-}
 let run;
 try {
   run = spawnSync(electron, args, { cwd: ROOT, env, encoding: "utf8", timeout: 120000 });
