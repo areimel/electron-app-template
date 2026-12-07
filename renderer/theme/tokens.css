@@ -1,8 +1,10 @@
 /* Semantic tokens. Colours that differ per theme live in themes/*.css:
    --bg --surface --surface-raised --text --text-muted --line --accent --accent-text --accent-ink
-   --danger --danger-ink --success. Everything here follows the theme and the accent override.
+   --danger --danger-ink --danger-text --success. Everything here follows the theme and the accent override.
    --accent-text is the accent when it is used as text or a thin line (it can be darker than --accent
-   on light themes). --control-border draws control boundaries; --line is for decorative rules only. */
+   on light themes). --danger is the bold fill with --danger-ink on it; --danger-text is the readable red for
+   text and thin lines. A theme file has four blocks: light and dark, soft and hard (data-contrast).
+   --control-border draws control boundaries; --line is for decorative rules only. */
 /* Derived colour. Custom properties are resolved where they are declared, so this block also applies to any
    element that carries its own data-theme and data-mode (the Settings swatches) and re-derives from that
    element's base tokens instead of inheriting <html>'s. */

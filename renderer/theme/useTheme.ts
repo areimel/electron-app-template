@@ -1,5 +1,5 @@
 import { useLayoutEffect, useSyncExternalStore } from "react";
-import { resolveMode, type ResolvedMode, type ThemeId } from "../../shared/theme";
+import { resolveVariant, type Contrast, type ResolvedMode, type ThemeId } from "../../shared/theme";
 import { useSettings, useSettingsLoaded } from "../hooks/useSettings";
 import { ensureContrast, inkFor, isHex } from "./color";
 
@@ -20,12 +20,13 @@ export function useSystemDark(): boolean {
 const ACCENT_PROPS = ["--accent", "--accent-ink", "--accent-text"] as const;
 
 /**
- * Sets `data-theme` and `data-mode` on `root` and applies (or clears) the accent override.
+ * Sets `data-theme`, `data-mode` and `data-contrast` on `root` and applies (or clears) the accent override.
  * Also used before React mounts, with `window.app.initialTheme`.
  */
-export function applyTheme(root: HTMLElement, theme: ThemeId, mode: ResolvedMode, accent: string | null = null): void {
+export function applyTheme(root: HTMLElement, theme: ThemeId, mode: ResolvedMode, contrast: Contrast, accent: string | null = null): void {
   root.dataset.theme = theme;
   root.dataset.mode = mode;
+  root.dataset.contrast = contrast;
   for (const p of ACCENT_PROPS) root.style.removeProperty(p);
   if (!accent || !isHex(accent)) return;
   root.style.setProperty("--accent", accent);
@@ -37,16 +38,16 @@ export function applyTheme(root: HTMLElement, theme: ThemeId, mode: ResolvedMode
 }
 
 /** Call once in the shell. Keeps `<html>` in step with the saved theme, mode and accent. */
-export function useTheme(): { theme: ThemeId; mode: ResolvedMode } {
+export function useTheme(): { theme: ThemeId; mode: ResolvedMode; contrast: Contrast } {
   const [settings] = useSettings();
   const loaded = useSettingsLoaded();
   const dark = useSystemDark();
-  const mode = resolveMode(settings.mode, dark);
+  const { theme, mode, contrast } = resolveVariant(settings, dark);
   // Until the saved settings arrive, keep what main.tsx applied from main's initial theme, so a saved
   // choice does not flash the defaults first.
   useLayoutEffect(() => {
     if (!loaded) return;
-    applyTheme(document.documentElement, settings.theme, mode, settings.accent);
-  }, [loaded, settings.theme, mode, settings.accent]);
-  return { theme: settings.theme, mode };
+    applyTheme(document.documentElement, theme, mode, contrast, settings.accent);
+  }, [loaded, theme, mode, contrast, settings.accent]);
+  return { theme, mode, contrast };
 }

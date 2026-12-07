@@ -49,7 +49,7 @@ svg { display: block; flex: none; }
 .tone-accent { --tone: var(--accent); --tone-text: var(--accent-text); }
 .tone-success { --tone: var(--success); --tone-text: var(--success); }
 .tone-muted { --tone: var(--text-muted); --tone-text: var(--text-muted); }
-.tone-danger { --tone: var(--danger); --tone-text: var(--danger-text, var(--danger)); }
+.tone-danger { --tone: var(--danger); --tone-text: var(--danger-text); }
 
 /* Quiet text: a short line of help, and plain muted colour. */
 .hint { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.5; }

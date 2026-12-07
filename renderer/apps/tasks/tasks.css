@@ -13,4 +13,4 @@
 .tasks-body { flex: 1; min-height: 0; overflow: auto; border-top: var(--line-w) solid var(--line); }
 
 .task-done { color: var(--text-muted); text-decoration: line-through; }
-.task-overdue { color: var(--danger); font-weight: var(--fw-medium); }
+.task-overdue { color: var(--danger-text); font-weight: var(--fw-medium); }

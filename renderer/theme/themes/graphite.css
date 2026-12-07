@@ -1,6 +1,22 @@
-/* Graphite: plain greys that sit quietly next to native apps. */
-:root[data-theme="graphite"][data-mode="light"],
-[data-theme="graphite"][data-mode="light"] {
+/* Graphite: plain greys that sit quietly next to native apps. Hard is crisp, soft is gentler. */
+:root[data-theme="graphite"][data-mode="light"][data-contrast="soft"],
+[data-theme="graphite"][data-mode="light"][data-contrast="soft"] {
+  --bg: #e8e9ec;
+  --surface: #f5f6f7;
+  --surface-raised: #fdfdfe;
+  --text: #323840;
+  --text-muted: #5c6570;
+  --line: #c0c6cd;
+  --accent: #2558c9;
+  --accent-text: #2558c9;
+  --accent-ink: #ffffff;
+  --danger: #c8281b;
+  --danger-ink: #ffffff;
+  --danger-text: #b42318;
+  --success: #1f7a4d;
+}
+:root[data-theme="graphite"][data-mode="light"][data-contrast="hard"],
+[data-theme="graphite"][data-mode="light"][data-contrast="hard"] {
   --bg: #f1f2f4;
   --surface: #fcfcfd;
   --surface-raised: #ffffff;
@@ -10,12 +26,29 @@
   --accent: #2558c9;
   --accent-text: #2558c9;
   --accent-ink: #ffffff;
-  --danger: #b42318;
+  --danger: #c8281b;
   --danger-ink: #ffffff;
+  --danger-text: #b42318;
   --success: #1f7a4d;
 }
-:root[data-theme="graphite"][data-mode="dark"],
-[data-theme="graphite"][data-mode="dark"] {
+:root[data-theme="graphite"][data-mode="dark"][data-contrast="soft"],
+[data-theme="graphite"][data-mode="dark"][data-contrast="soft"] {
+  --bg: #272b30;
+  --surface: #2e3338;
+  --surface-raised: #363c42;
+  --text: #d2d6db;
+  --text-muted: #a0a8b2;
+  --line: #4f5760;
+  --accent: #7aa7ff;
+  --accent-text: #7aa7ff;
+  --accent-ink: #10161f;
+  --danger: #e5484d;
+  --danger-ink: #10161f;
+  --danger-text: #ff8a80;
+  --success: #7fd8a4;
+}
+:root[data-theme="graphite"][data-mode="dark"][data-contrast="hard"],
+[data-theme="graphite"][data-mode="dark"][data-contrast="hard"] {
   --bg: #23272c;
   --surface: #2c3137;
   --surface-raised: #353b42;
@@ -25,7 +58,8 @@
   --accent: #7aa7ff;
   --accent-text: #7aa7ff;
   --accent-ink: #10161f;
-  --danger: #ff8a80;
+  --danger: #e5484d;
   --danger-ink: #10161f;
+  --danger-text: #ff8a80;
   --success: #7fd8a4;
 }

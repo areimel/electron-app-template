@@ -31,7 +31,7 @@
 /* Toggle states. */
 .badge.is-pressed, .badge.is-pressed:hover { background: var(--selected); border-color: var(--accent-text); color: var(--accent-text); }
 .badge-solid.is-pressed, .badge-solid.is-pressed:hover { background: var(--accent); color: var(--accent-ink); }
-.badge.is-excluded, .badge.is-excluded:hover { border-color: var(--danger-text, var(--danger)); color: var(--danger-text, var(--danger)); }
+.badge.is-excluded, .badge.is-excluded:hover { border-color: var(--danger-text); color: var(--danger-text); }
 .badge.is-excluded .badge-text { text-decoration: line-through; }
 
 /* Status light: a solid square and its label. */
@@ -47,7 +47,7 @@
   transition: border-color var(--dur-fast) var(--ease);
 }
 .tag-input:hover { border-color: var(--text); }
-.tag-input:has(input[aria-invalid="true"]) { border-color: var(--danger-text, var(--danger)); outline-color: var(--danger-text, var(--danger)); }
+.tag-input:has(input[aria-invalid="true"]) { border-color: var(--danger-text); outline-color: var(--danger-text); }
 .tag-input:focus-within { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
 .tag-input .badge:has(:focus-visible) { outline: none; }
 .tag-input-text {
