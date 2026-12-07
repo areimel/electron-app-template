@@ -68,7 +68,8 @@ describe("theme helpers", () => {
   it("knows the theme ids", () => {
     expect(isThemeId("kraft")).toBe(true);
     expect(isThemeId("neon")).toBe(false);
-    expect(isThemeId("kojima")).toBe(false);
+    expect(isThemeId("gruvbox")).toBe(true);
+    expect(isThemeId("kojima")).toBe(true);
   });
   it("resolves the mode", () => {
     expect(resolveMode("system", true)).toBe("dark");
