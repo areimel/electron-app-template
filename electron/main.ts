@@ -12,6 +12,7 @@ import { setPreventSleep } from "./features/powerSave";
 import { createTray, hasTray } from "./features/tray";
 import { registerIpc } from "./ipc/index";
 import { buildMenu } from "./menu";
+import { getBackend } from "./store/backend";
 import { applySettingsToNative } from "./store/settings";
 import { createWindow, getWindow, handleBeforeQuit, lockDownContents, lockDownSession, showWindow } from "./window";
 
@@ -19,6 +20,7 @@ function shutdown(): void {
   setPreventSleep(false);
   clearServed();
   shutdownTimer();
+  getBackend().close();   // after the timer: nothing writes to the store past this point
 }
 
 function openMainWindow(): void {
