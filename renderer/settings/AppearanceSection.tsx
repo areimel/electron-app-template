@@ -1,41 +1,14 @@
 import { useEffect, useState } from "react";
-import { CONTRASTS, resolveVariant, type Contrast, type ResolvedMode, type ThemeId } from "../../shared/theme";
-import type { ModeSetting, Settings } from "../../shared/settings";
+import { resolveVariant } from "../../shared/theme";
+import type { Settings } from "../../shared/settings";
 import { Icon } from "../components/common/Icon";
 import { Button } from "../components/common/Button";
 import { Field } from "../components/common/Field";
-import { Segmented } from "../components/common/Segmented";
 import { TextField } from "../components/common/TextField";
 import { useSettings } from "../hooks/useSettings";
 import { useSystemDark } from "../theme/useTheme";
-import { ThemePicker } from "./ThemePicker";
+import { ThemeControls } from "./ThemeControls";
 import { accentIsHardToRead, normalizeHex } from "./themeTokens";
-
-const MODES: { value: ModeSetting; label: string }[] = [
-  { value: "light", label: "Light" }, { value: "dark", label: "Dark" }, { value: "system", label: "System" },
-];
-
-interface ModeStyleProps {
-  mode: ResolvedMode; theme: ThemeId; contrast: Contrast; save(patch: Partial<Settings>): void;
-}
-
-/** The theme and the soft or hard choice for one mode. Both apply as soon as they are picked. */
-function ModeStyle({ mode, theme, contrast, save }: ModeStyleProps) {
-  const name = mode === "light" ? "Light" : "Dark";
-  return (
-    <>
-      <Field label={`${name} theme`} hint={mode === "light" ? "Applies as soon as you pick it." : undefined}>
-        <ThemePicker value={theme} mode={mode} contrast={contrast} onChange={(id) => save({ [`${mode}Theme`]: id })} />
-      </Field>
-      <Field label={`${name} style`} hint={mode === "light" ? "Hard is bolder, soft is easier on the eyes." : undefined}>
-        <Segmented<Contrast> label={`${name} style`} options={CONTRAST_OPTIONS} value={contrast}
-          onChange={(c) => save({ [`${mode}Contrast`]: c })} />
-      </Field>
-    </>
-  );
-}
-
-const CONTRAST_OPTIONS = CONTRASTS.map((c) => ({ value: c.id, label: c.name }));
 
 export function AppearanceSection() {
   const [settings, update] = useSettings();
@@ -69,12 +42,7 @@ export function AppearanceSection() {
   return (
     <section className="settings-section" aria-labelledby="set-appearance">
       <h2 id="set-appearance">Appearance</h2>
-      <Field label="Mode" hint="System follows your operating system.">
-        <Segmented<ModeSetting> label="Mode" options={MODES} value={settings.mode} onChange={(m) => save({ mode: m })} />
-      </Field>
-      {(["light", "dark"] as const).map((m) => (
-        <ModeStyle key={m} mode={m} theme={settings[`${m}Theme`]} contrast={settings[`${m}Contrast`]} save={save} />
-      ))}
+      <ThemeControls />
       <Field label="Accent" hint="Replaces the theme's accent colour.">
         <div className="accent-control">
           <div className="accent-row">

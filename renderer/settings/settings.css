@@ -39,33 +39,6 @@
 }
 
 /* Theme samples: swatch chips, each swatch carries its own data-theme, data-mode and data-contrast. */
-.theme-picker { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
-.theme-chip {
-  display: grid; gap: var(--sp-2); width: 140px; padding: var(--sp-1);
-  background: transparent; color: var(--text); text-align: left;
-  border: var(--focus-w) solid transparent; border-radius: var(--r);
-}
-.theme-chip:hover { background: var(--hover); }
-.theme-chip.is-selected { border-color: var(--accent-text); }
-.theme-art {
-  display: block; height: 76px; padding: var(--sp-2);
-  background: var(--bg); border: var(--line-w) solid var(--control-border); border-radius: var(--r);
-}
-.theme-art-sheet {
-  position: relative; display: grid; align-content: start; gap: 5px; height: 100%; padding: 7px 8px;
-  background: var(--surface); border: var(--line-w) solid var(--line);
-}
-.theme-art-title { height: 6px; width: 55%; background: var(--text); }
-.theme-art-line { height: 3px; width: 85%; background: var(--text-muted); }
-.theme-art-line.is-short { width: 60%; }
-.theme-art-accent { position: absolute; right: 7px; bottom: 7px; width: 16px; height: 10px; background: var(--accent); }
-.theme-chip-name {
-  display: flex; align-items: center; justify-content: space-between;
-  min-height: 20px; padding: 0 var(--sp-1); font-size: var(--fs-md); font-weight: var(--fw-medium);
-}
-.theme-chip.is-selected .theme-chip-name { color: var(--accent-text); }
-
-/* Accent control */
 .accent-control { display: grid; gap: var(--sp-2); min-width: 0; }
 .accent-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 .accent-swatch {
