@@ -101,8 +101,8 @@ describe("theme helpers", () => {
   it("lists a dropdown option per theme and contrast", () => {
     const o = variantOptions();
     expect(o).toHaveLength(THEMES.length * CONTRASTS.length);
-    expect(o).toContainEqual({ value: "kraft:soft", label: "Kraft Soft" });
-    expect(o).toContainEqual({ value: "kraft:hard", label: "Kraft Hard" });
+    expect(o).toContainEqual({ value: "kraft:soft", label: "Kraft, soft" });
+    expect(o).toContainEqual({ value: "kraft:hard", label: "Kraft, hard" });
   });
   it("lists every theme, mode and contrast", () => {
     const v = themeVariants();

@@ -61,9 +61,9 @@ export function parseVariantKey(key: unknown): { theme: ThemeId; contrast: Contr
   return rest.length === 0 && isThemeId(theme) && isContrast(contrast) ? { theme, contrast } : null;
 }
 
-/** Every theme x contrast as dropdown options, e.g. "Kraft Soft". */
+/** Every theme x contrast as dropdown options, e.g. "Kraft, soft" (sentence case). */
 export function variantOptions(): { value: string; label: string }[] {
-  return THEMES.flatMap((t) => CONTRASTS.map((c) => ({ value: variantKey(t.id, c.id), label: `${t.name} ${c.name}` })));
+  return THEMES.flatMap((t) => CONTRASTS.map((c) => ({ value: variantKey(t.id, c.id), label: `${t.name}, ${c.name.toLowerCase()}` })));
 }
 
 /** Every theme x mode x contrast, for tests, the checker and the settings. */
