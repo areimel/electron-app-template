@@ -1,5 +1,6 @@
 export const THEMES = [
   { id: "blueprint", name: "Blueprint" }, { id: "graphite", name: "Graphite" }, { id: "kraft", name: "Kraft" },
+  { id: "gruvbox", name: "Gruvbox" }, { id: "kojima", name: "Kojima" },
 ] as const;
 export type ThemeId = (typeof THEMES)[number]["id"];
 export type ResolvedMode = "light" | "dark";
@@ -23,6 +24,14 @@ export const WINDOW_BG: Record<ThemeId, Record<ResolvedMode, Record<Contrast, st
   kraft: {
     light: { soft: "#E6DCCA", hard: "#EFE6D6" },
     dark: { soft: "#2E261E", hard: "#2B2219" },
+  },
+  gruvbox: {
+    light: { soft: "#F2E5BC", hard: "#F9F5D7" },
+    dark: { soft: "#282828", hard: "#1D2021" },
+  },
+  kojima: {
+    light: { soft: "#E7E2D5", hard: "#F6F3EA" },
+    dark: { soft: "#1D1C18", hard: "#0E0D0B" },
   },
 };
 export const isThemeId = (x: unknown): x is ThemeId => THEMES.some((t) => t.id === x);
