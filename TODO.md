@@ -9,7 +9,7 @@ Things that still need a person. The code and the docs are finished; these are w
 - [ ] Replace the generated placeholder icons in `build/` with real artwork.
 - [ ] Website: get a Web3Forms access key, set `PUBLIC_WEB3FORMS_ACCESS_KEY` (`website/.env` locally, an Actions secret for the deploy), and send one real signup and one real contact message to check delivery.
 - [ ] Harden the packaged app with Electron fuses (`@electron/fuses`): it still accepts `--remote-debugging-port` and similar switches, which is Electron's default.
-- [ ] Bump `version` in `package.json` to `0.2.0` before the next release: `CHANGELOG.md` already has a `0.2.0` entry, and About shows the package version.
+- [ ] Before the next release: bump `version` in `package.json` to `0.2.0` and turn the `## Unreleased` heading in `CHANGELOG.md` into `## 0.2.0 - <date>` (Settings > About shows only versioned entries).
 
 ## Follow-ups from the Project Ops port
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 - 2026-12-07
+## Unreleased
 - Saved data can live in one SQLite database instead of JSON files; the switch is one constant in the store config, and existing JSON data is imported on the first launch. JSON stays the default
 - Five themes: Gruvbox and Kojima are new. Each theme has a soft and a hard contrast, and its own choice for light and for dark
 - Header Appearance menu, and Settings > Appearance rebuilt around the per-mode themes
