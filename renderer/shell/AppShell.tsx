@@ -70,7 +70,7 @@ export function AppShell() {
     const Sheet = app ? app.component : SettingsScreen;
     content = (
       <ErrorBoundary resetKey={app?.id ?? "settings"} onError={logError}>
-        <Suspense fallback={<Spinner label={`Loading ${name}`} />}><Sheet /></Suspense>
+        <Suspense fallback={<div className="app-root shell-loading"><Spinner label={`Loading ${name}`} /></div>}><Sheet /></Suspense>
       </ErrorBoundary>
     );
   }

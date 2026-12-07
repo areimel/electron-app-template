@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextMode, nextSheetIndex, sheetNumber, titleBlockModel } from "../renderer/shell/shellModel";
+import { nextMode, nextSheetIndex, sheetNumber, stateTone, titleBlockModel } from "../renderer/shell/shellModel";
 
 describe("nextMode", () => {
   it("cycles system, light, dark", () => {
@@ -47,5 +47,15 @@ describe("sheet index keys", () => {
   it("ignores other keys and an empty list", () => {
     expect(nextSheetIndex(0, "a", 8)).toBeNull();
     expect(nextSheetIndex(0, "ArrowDown", 0)).toBeNull();
+  });
+});
+
+describe("stateTone", () => {
+  it("maps save states to the tone they are drawn in", () => {
+    expect(stateTone("saved")).toBe("success");
+    expect(stateTone("error")).toBe("danger");
+    expect(stateTone("unsaved")).toBe("muted");
+    expect(stateTone("saving")).toBe("muted");
+    expect(stateTone("plain")).toBe("muted");
   });
 });

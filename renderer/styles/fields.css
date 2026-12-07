@@ -1,4 +1,4 @@
-/* Text inputs, labelled rows, checkbox. */
+/* Text inputs, labelled rows, form grid. The checkbox is in instruments.css. */
 
 .text-field { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
 .text-field-label, .field-label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text); }
@@ -14,7 +14,7 @@
 .text-field input::placeholder, .text-area::placeholder { color: var(--text-muted); opacity: 1; }
 .text-field input:focus-visible, .text-area:focus-visible { outline-offset: 0; border-color: var(--focus); }
 .text-field input:disabled, .text-area:disabled { opacity: 0.55; }
-.text-field input[aria-invalid="true"], .text-area[aria-invalid="true"] { border-color: var(--danger); }
+.text-field input[aria-invalid="true"], .text-area[aria-invalid="true"] { border-color: var(--danger-text, var(--danger)); outline-color: var(--danger-text, var(--danger)); }
 .text-field input[type="search"]::-webkit-search-cancel-button { appearance: none; }
 .text-field input[type="number"] { -moz-appearance: textfield; }
 
@@ -28,4 +28,9 @@
 .field-control { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
 .field-hint { font-size: var(--fs-sm); color: var(--text-muted); }
 
-.checkbox { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+/* A form: two equal columns. `form-wide` spans both; a text area spans both without it. */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+.form-wide, .form-grid > .text-area-wrap { grid-column: 1 / -1; }
+.form-grid .field { align-content: start; }
+.form-grid .field-control { min-height: var(--control-h); }
+.field-error { color: var(--danger-text, var(--danger)); font-size: var(--fs-sm); }   /* sits in the control's column, whose gap spaces it */

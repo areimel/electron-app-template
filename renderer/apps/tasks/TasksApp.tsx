@@ -5,6 +5,7 @@ import { EmptyState } from "../../components/common/EmptyState";
 import { IconButton } from "../../components/common/IconButton";
 import { List, ListRow } from "../../components/common/List";
 import { Segmented } from "../../components/common/Segmented";
+import { Checkbox } from "../../components/common/Checkbox";
 import { Spinner } from "../../components/common/Spinner";
 import { TextField } from "../../components/common/TextField";
 import { useCollection } from "../../hooks/useCollection";
@@ -119,8 +120,8 @@ export default function TasksApp() {
           <List label="Tasks">
             {visible.map((t, i) => (
               <ListRow key={t.id} title={<span className={t.done ? "task-done" : ""}>{t.title}</span>}
-                leading={<input type="checkbox" className="checkbox" checked={t.done} aria-label={`Done: ${t.title}`}
-                  onChange={(e) => void attempt("update the task", () => update(t.id, { done: e.target.checked }))} />}
+                leading={<Checkbox hideLabel checked={t.done} label={`Done: ${t.title}`}
+                  onChange={(done) => void attempt("update the task", () => update(t.id, { done }))} />}
                 meta={t.due && <span className={isOverdue(t) ? "task-overdue" : ""}>{isOverdue(t) ? "Overdue, " : "Due "}{formatDue(t.due)}</span>}
                 trailing={<>
                   <IconButton icon="chevronUp" label="Move up" disabled={i === 0} onClick={() => void move(t, -1)} />
