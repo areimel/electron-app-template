@@ -22,6 +22,8 @@ export interface CollectionIo {
   write?: (envelope: { version: number; items: unknown[] }) => void;   // throws when the data could not be saved
   quarantine?: () => void;                                     // moves an unreadable file aside; throws if it cannot
   remove?: () => void;
+  /** Explicit "saved by a newer version" signal for stores that have no per-collection version (SQLite). Checked on every call. */
+  newer?: () => boolean;
   now?: () => number;
   newId?: () => string;
 }
@@ -70,6 +72,7 @@ export function createCollection<F>(spec: CollectionSpec<F>, io: CollectionIo = 
   let newer = false;
 
   function load(): R[] {
+    if (io.newer?.()) return [];   // read-only until a reset; open() throws
     let raw: unknown;
     try { raw = io.read?.(); } catch { damaged = true; return []; }
     if (raw === undefined) return [];
@@ -83,7 +86,7 @@ export function createCollection<F>(spec: CollectionSpec<F>, io: CollectionIo = 
 
   /** Throws for a collection from a newer version, before anything reads or changes. */
   const open = (): void => {
-    if (newer) throw new Error(`These ${spec.name} were saved by a newer version of the app. Update the app to open them.`);
+    if (newer || io.newer?.()) throw new Error(`These ${spec.name} were saved by a newer version of the app. Update the app to open them.`);
   };
 
   /** Saves, then adopts `next`. A failed write throws and leaves the previous state in place. */

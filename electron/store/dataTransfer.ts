@@ -6,6 +6,7 @@ import { pickOpenFile, pickSaveFile } from "../features/files";
 import { clearNewsCache } from "../features/news";
 import { clearRecents } from "../features/recents";
 import { getWindow } from "../window";
+import { getBackend } from "./backend";
 import { collection } from "./collection";
 import { applyCollections, buildBundle, healBundle } from "./bundle";
 import { getSettings, resetSettings, updateSettings } from "./settings";
@@ -47,6 +48,8 @@ export async function importData(): Promise<{ imported: boolean; counts: Record<
  * pushed to the renderer by the listeners. The window position and the log files are kept on purpose.
  */
 export function resetData(): void {
+  const store = getBackend();
+  if (store.isNewer()) store.resetNewer();   // data from a newer version is moved aside, not deleted
   for (const n of names) collection(n).clear();
   resetSettings();
   clearRecents();
