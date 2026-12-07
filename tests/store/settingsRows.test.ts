@@ -30,10 +30,10 @@ describe("settings rows", () => {
   it("skips a row whose JSON does not parse, so that key heals to its default", () => {
     const db = memoryDb();
     writeSettingsRows(db, { mode: "dark" }, 1);
-    db.exec("INSERT INTO settings(key, value) VALUES ('theme', '{broken')");
+    db.exec("INSERT INTO settings(key, value) VALUES ('lightTheme', '{broken')");
     const stored = readSettingsRows(db);
     expect(stored?.values).toEqual({ mode: "dark" });
-    expect(healSettings(stored).theme).toBe(defaultSettings().theme);
+    expect(healSettings(stored).lightTheme).toBe(defaultSettings().lightTheme);
   });
 
   it("clear removes the rows and the version", () => {
