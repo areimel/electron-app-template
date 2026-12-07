@@ -38,6 +38,8 @@
   --r: 2px; --r-pill: 999px;
   --line-w: 1px; --focus-w: 2px; --focus-offset: 2px;
   --control-h: 34px;
+  --select-bar: 3px;   /* the accent bar on the left of a selected row */
+  --bullet: 7px;       /* the solid square used as a bullet or status light */
 
   /* Layers */
   --z-base: 0; --z-chrome: 10; --z-popover: 20; --z-dialog: 30; --z-toast: 40;

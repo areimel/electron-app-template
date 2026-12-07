@@ -32,6 +32,8 @@ const PATHS = {
   folder: "M3 6h7l2 2h9v12H3z",
   refresh: "M3 4v6h6 M21 20v-6h-6 M20.5 9A8.5 8.5 0 0 0 5.6 5.6L3 10 M3.5 15a8.5 8.5 0 0 0 14.9 3.4L21 14",
   external: "M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6",
+  chevronLeft: "M15 5l-7 7 7 7",
+  chevronRight: "M9 5l7 7-7 7",
   chevronUp: "M5 15l7-7 7 7",
   chevronDown: "M5 9l7 7 7-7",
   warning: "M12 3L2.5 20h19z M12 10v5 M12 17.5h.01",
@@ -47,6 +49,8 @@ const PATHS = {
 } as const;
 
 export type IconName = keyof typeof PATHS;
+
+export const ICON_NAMES = Object.keys(PATHS) as IconName[];
 
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return (
