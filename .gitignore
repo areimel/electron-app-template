@@ -8,3 +8,5 @@ release
 vendor
 fixtures
 .claude/worktrees
+test-results/
+playwright-report/
