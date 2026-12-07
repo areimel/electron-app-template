@@ -1,6 +1,6 @@
 # Add a stored collection
 
-A collection is a list of records saved as `<name>.json` in the app's data folder. Notes, Tasks and Clipboard snippets use one. You declare the shape once in `shared/collections/`; the main process store, the IPC channels, export/import/reset and the `useCollection` hook already handle any collection in that list.
+A collection is a list of records kept in the app's data folder: as `<name>.json` with the JSON backend, or as a table in the SQLite database with the SQLite backend (`docs/guides/choose-a-data-source.md`). Notes, Tasks and Clipboard snippets use one. You declare the shape once in `shared/collections/`; the main process store, the IPC channels, export/import/reset and the `useCollection` hook already handle any collection in that list.
 
 Example name: `habits`. Names are lowercase letters, digits and hyphens (the file name must match `^[a-z0-9-]+\.json$`).
 
@@ -12,9 +12,9 @@ Example name: `habits`. Names are lowercase letters, digits and hyphens (the fil
 | `shared/collections/index.ts` | add it to `COLLECTIONS` |
 | `renderer/apps/<app>/...` | use `useCollection("habits")` |
 | `tests/store/heal.test.ts` | a test for your `heal()` |
-| `renderer/settings/DataSection.tsx` | the import warning text names the collections (line 27); update it |
+| `renderer/settings/DataSection.tsx` | the import confirm text names the collections; update it |
 
-Nothing in `electron/` changes: `electron/ipc/data.ts` loops over `COLLECTIONS`, and the `data:*` channels check the collection name against that list.
+With the JSON backend nothing in `electron/` changes: `electron/ipc/data.ts` loops over `COLLECTIONS`, and the `data:*` channels check the collection name against that list. With the SQLite backend there are four more files (below).
 
 ## Steps
 
@@ -53,6 +53,17 @@ Nothing in `electron/` changes: `electron/ipc/data.ts` loops over `COLLECTIONS`,
 
 5. Update the import text in `DataSection.tsx` so it names your collection.
 
+## SQLite backend
+
+Only needed when `STORE_BACKEND` is `"sqlite"` (or you run with `APP_STORE_BACKEND=sqlite pnpm dev`). The spec steps above stay the same. The store then needs a table for the collection; the compiler reports a missing `TableDef` because `TABLE_DEFS` is keyed by collection name.
+
+1. **`TableDef`:** `electron/store/sql/tables/habits.ts`, copied from `tasks.ts`: the table name, the foreign key column name (`habit_id`), and one `cols` entry per field (`text`, `int` or `bool`). Nested objects and lists use `children`; see `electron/store/sql/tableDef.ts`.
+2. **Register it** in `electron/store/sql/tables/index.ts`: add it to `TABLE_DEFS` and to `IMPORT_ORDER`. A collection whose records point at another one comes after it.
+3. **Migration:** a new file `electron/store/migrations/002_habits.ts` (the next number), with `CREATE TABLE habits` carrying `id`, `created_at`, `updated_at`, `position` as in `001_initial.ts`, and `CHECK`s that match your `heal()`. List it in `MIGRATIONS` in `electron/store/migrations/index.ts`. Never edit a shipped migration.
+4. **Test:** `tests/store/tableEngine.test.ts` and `tests/store/sqlIo.test.ts` show the engine's tests; `e2e/sqlite.spec.ts` runs the real app on SQLite.
+
+Existing JSON data for the collection is imported on first open of the database, the same way Notes and Tasks are. See `choose-a-data-source.md`.
+
 ## Rules
 
 - Do not put paths or URLs in a record that main would later open. The page is untrusted; anything it can store, it can forge.
@@ -66,3 +77,5 @@ Nothing in `electron/` changes: `electron/ipc/data.ts` loops over `COLLECTIONS`,
 - [ ] create a record, quit, start again: it is still there (`pnpm dev`)
 - [ ] hand-edit the data file to invalid JSON: the app starts empty and the broken file is kept as `.unreadable-<timestamp>`
 - [ ] Settings > Data: export, reset, import round-trip includes your records
+- [ ] SQLite: `APP_STORE_BACKEND=sqlite pnpm dev`, create a record, quit, start again: it is there, and `electron-app-template.db` holds the table
+- [ ] `pnpm test:e2e` exit 0 (both backends)

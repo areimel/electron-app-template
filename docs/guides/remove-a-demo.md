@@ -7,12 +7,17 @@ The shell, Settings, themes, the collection store, `useCollection`, IPC, the com
 ## Every demo
 
 1. Delete `renderer/apps/<id>/`.
-2. In `renderer/apps/registry.ts`: remove the import and the entry in `APPS`. Sheet numbers, the rail, the Go menu, the palette and `Ctrl/Cmd+1..9` follow the new order.
-3. In `tests/registry.test.ts`: remove the id from the expected list (line 7) and rename the test.
+2. In `renderer/apps/registry.ts`: remove the import and the entry in `BASE_APPS` (the apps every build has; a dev-only app is in `DEV_APPS`). Sheet numbers, the rail, the Go menu, the palette and `Ctrl/Cmd+1..9` follow the new order.
+3. In `tests/registry.test.ts`: remove the id from the expected `BASE_APPS` list and rename the test (it says "eight").
 4. Delete the demo's tests in `tests/apps/` (listed below).
 5. Optional: `website/src/config/content.ts` lists the demos for the site (`demos`).
+6. The e2e suite names the demos in `DEMOS` (`e2e/app.ts`), which `e2e/smoke.spec.ts` and `e2e/screens.spec.ts` use, and the screens spec has a home-count assertion ("eight"). `scripts/lib/seed.mjs` seeds the notes, tasks and snippets for the screenshots. Update all of them.
 
 A leftover entry is harmless to remove later; leftover code that nothing imports still compiles, so delete what the list below says rather than waiting for an error.
+
+## Collections under SQLite
+
+If the demo's collection is removed (not just the sheet), the SQLite backend needs one more change. Its `TableDef` in `electron/store/sql/tables/<name>.ts` goes, and so do its lines in `TABLE_DEFS` and `IMPORT_ORDER` in `electron/store/sql/tables/index.ts`. The table itself stays in the database: its `CREATE TABLE` is in a shipped migration, and migrations are never edited. Leaving the table is harmless; a later migration can drop it if you want it gone from new installs.
 
 ## Per demo
 
@@ -21,7 +26,7 @@ The main-process files are only needed by the demo named. "Index lines" means th
 ### Notes (renderer only)
 
 - Tests: `tests/apps/notesModel.test.ts`, `tests/apps/saveTracker.test.ts`.
-- Its collection `notes` can stay: nothing breaks and no file is created until something writes. To remove it, delete `shared/collections/notes.ts`, its line in `shared/collections/index.ts`, and fix the tests that import it (`tests/store/heal.test.ts`, `tests/store/collection.test.ts`, `tests/validate.test.ts`), and the import text in `renderer/settings/DataSection.tsx` (line 27).
+- Its collection `notes` can stay: nothing breaks and no file is created until something writes. To remove it, delete `shared/collections/notes.ts`, its line in `shared/collections/index.ts`, and fix the tests that import it (`tests/store/heal.test.ts`, `tests/store/collection.test.ts`, `tests/validate.test.ts`), and the import confirm text in `renderer/settings/DataSection.tsx`.
 
 ### Tasks (renderer only)
 
@@ -75,4 +80,5 @@ The main-process files are only needed by the demo named. "Index lines" means th
 - [ ] `pnpm typecheck && pnpm test` exit 0
 - [ ] `pnpm dev`: home menu shows the remaining sheets with correct numbers; palette and `?` help list no removed command
 - [ ] Settings > Data > Reset all data still works
-- [ ] search the repository for the demo's name (`grep -ri "<name>" electron shared renderer tests website/src/config`) and for leftover imports
+- [ ] search the repository for the demo's name (`grep -ri "<name>" electron shared renderer tests e2e scripts website/src/config`) and for leftover imports
+- [ ] `pnpm test:e2e` exit 0 (`DEMOS` in `e2e/app.ts` and the home-count checks must match the remaining sheets)
