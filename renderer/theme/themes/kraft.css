@@ -1,6 +1,22 @@
-/* Kraft: warm paper with a dark ink. */
-:root[data-theme="kraft"][data-mode="light"],
-[data-theme="kraft"][data-mode="light"] {
+/* Kraft: warm paper with a dark ink. Hard is fresh paper and black-brown ink, soft is aged paper and a lighter ink. */
+:root[data-theme="kraft"][data-mode="light"][data-contrast="soft"],
+[data-theme="kraft"][data-mode="light"][data-contrast="soft"] {
+  --bg: #e6dcca;
+  --surface: #f4eee2;
+  --surface-raised: #fcf9f1;
+  --text: #4d3d2b;
+  --text-muted: #6e5a44;
+  --line: #c4b293;
+  --accent: #b5481f;
+  --accent-text: #b5481f;
+  --accent-ink: #ffffff;
+  --danger: #b8281a;
+  --danger-ink: #ffffff;
+  --danger-text: #a3261a;
+  --success: #2e6b3a;
+}
+:root[data-theme="kraft"][data-mode="light"][data-contrast="hard"],
+[data-theme="kraft"][data-mode="light"][data-contrast="hard"] {
   --bg: #efe6d6;
   --surface: #faf5ec;
   --surface-raised: #fffdf8;
@@ -10,12 +26,29 @@
   --accent: #b5481f;
   --accent-text: #b5481f;
   --accent-ink: #ffffff;
-  --danger: #a3261a;
+  --danger: #b8281a;
   --danger-ink: #ffffff;
+  --danger-text: #a3261a;
   --success: #2e6b3a;
 }
-:root[data-theme="kraft"][data-mode="dark"],
-[data-theme="kraft"][data-mode="dark"] {
+:root[data-theme="kraft"][data-mode="dark"][data-contrast="soft"],
+[data-theme="kraft"][data-mode="dark"][data-contrast="soft"] {
+  --bg: #2e261e;
+  --surface: #362e24;
+  --surface-raised: #3e352a;
+  --text: #dcd0bd;
+  --text-muted: #b8a78f;
+  --line: #62513d;
+  --accent: #f0a35e;
+  --accent-text: #f0a35e;
+  --accent-ink: #2b2219;
+  --danger: #f85a52;
+  --danger-ink: #2b2219;
+  --danger-text: #ff9a85;
+  --success: #9ed39a;
+}
+:root[data-theme="kraft"][data-mode="dark"][data-contrast="hard"],
+[data-theme="kraft"][data-mode="dark"][data-contrast="hard"] {
   --bg: #2b2219;
   --surface: #362b20;
   --surface-raised: #413428;
@@ -25,7 +58,8 @@
   --accent: #f0a35e;
   --accent-text: #f0a35e;
   --accent-ink: #2b2219;
-  --danger: #ff9a85;
+  --danger: #f85a52;
   --danger-ink: #2b2219;
+  --danger-text: #ff9a85;
   --success: #9ed39a;
 }

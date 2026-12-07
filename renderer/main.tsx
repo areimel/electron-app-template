@@ -13,5 +13,6 @@ import "./shell/shell.css";
 const initial = window.app.initialTheme;
 document.documentElement.dataset.theme = initial.theme;
 document.documentElement.dataset.mode = initial.mode;
+document.documentElement.dataset.contrast = initial.contrast;
 
 createRoot(document.getElementById("root")!).render(<App />);

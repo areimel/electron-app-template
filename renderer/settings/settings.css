@@ -38,7 +38,7 @@
   .settings .field-hint { grid-area: hint; }
 }
 
-/* Theme samples: swatch chips, each swatch carries its own data-theme and data-mode. */
+/* Theme samples: swatch chips, each swatch carries its own data-theme, data-mode and data-contrast. */
 .theme-picker { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 .theme-chip {
   display: grid; gap: var(--sp-2); width: 140px; padding: var(--sp-1);
@@ -74,7 +74,7 @@
 }
 .accent-hex { width: 9rem; }
 .settings-note { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); color: var(--text); }
-.settings-note.is-warning, .settings-note.is-error { color: var(--danger); }
+.settings-note.is-warning, .settings-note.is-error { color: var(--danger-text); }
 .settings-note .icon { flex: none; }
 .settings-muted { color: var(--text-muted); font-size: var(--fs-md); }
 
