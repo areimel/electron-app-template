@@ -12,6 +12,7 @@ const PATHS = {
   system: "M7 7h10v10H7z M10 10h4v4h-4z M9 3v4 M15 3v4 M9 17v4 M15 17v4 M3 9h4 M3 15h4 M17 9h4 M17 15h4",
   news: "M4 4h13v16H6a2 2 0 0 1-2-2z M17 8h3v10a2 2 0 0 1-2 2 M7 8h7 M7 12h7 M7 16h4",
   player: "M3 5h18v14H3z M10 9v6l5-3z",
+  styleguide: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M16.5 13v7 M13 16.5h7",
 
   // Shell
   home: "M3 11l9-8 9 8 M5 9.5V21h5v-6h4v6h5V9.5",

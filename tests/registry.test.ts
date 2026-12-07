@@ -8,7 +8,7 @@ describe("app registry", () => {
     expect(BASE_APPS.map((a) => a.id)).toEqual(["notes", "tasks", "editor", "clipboard", "timer", "system", "news", "player"]);
   });
   it("lists the dev-only apps separately", () => {
-    expect(DEV_APPS.map((a) => a.id)).toEqual([]);
+    expect(DEV_APPS.map((a) => a.id)).toEqual(["styleguide"]);
   });
   it("joins dev apps after the base apps only when the build flag is on", () => {
     expect(typeof __STYLEGUIDE__).toBe("boolean");
