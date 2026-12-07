@@ -11,5 +11,5 @@
     "isolatedModules": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["renderer", "shared", "tests"]
+  "include": ["renderer", "shared", "tests", "e2e", "playwright.config.ts"]
 }
