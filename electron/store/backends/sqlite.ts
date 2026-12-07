@@ -11,6 +11,7 @@ import { clearSettingsRows, readSettingsRows, writeSettingsRows } from "../sql/s
 import { createSqlIo } from "../sql/sqlIo";
 import { TABLE_DEFS } from "../sql/tables";
 import type { CollectionName } from "../../../shared/collections";
+import { isJsonNewer, resetJsonNewer, runJsonImport } from "./sqliteImport";
 
 export function createSqliteBackend(): StoreBackend {
   let state: { db: DatabaseSync; newer: boolean } | null = null;
@@ -23,6 +24,12 @@ export function createSqliteBackend(): StoreBackend {
     if (state === null) {
       state = openStore(dbPath(), { now: () => Date.now(), warn: (m) => log.warn("db", m) });
       if (state.newer) log.warn("db", "The database was saved by a newer version of the app and is open read-only.");
+      else {
+        try { runJsonImport(state.db); } catch (e) {
+          // The import's transaction rolled back: the files stay unmarked and are tried again next launch.
+          log.error("db", "The import of the JSON data files failed; it will be tried again next launch.", e);
+        }
+      }
     }
     return state;
   }
@@ -41,7 +48,7 @@ export function createSqliteBackend(): StoreBackend {
     ioFor(spec) {
       const def = TABLE_DEFS[spec.name as CollectionName];
       if (def === undefined) throw new Error(`No table for the ${spec.name} collection`);
-      return createSqlIo({ db, def, version: spec.version, newer: dbNewer });
+      return createSqlIo({ db, def, version: spec.version, newer: () => dbNewer() || isJsonNewer(spec.name) });
     },
     settings: {
       read: () => (dbNewer() ? undefined : readSettingsRows(db())),
@@ -49,14 +56,14 @@ export function createSqliteBackend(): StoreBackend {
       quarantine: () => { /* the rows are replaced as a whole, so nothing is overwritten piecemeal */ },
       clear: () => { if (!dbNewer()) clearSettingsRows(db()); },
     },
-    isNewer: () => dbNewer(),
+    isNewer: (name) => dbNewer() || isJsonNewer(name),
     resetNewer() {
       const wasDbNewer = dbNewer();
       if (wasDbNewer) {
         closeDb();
         moveAsideNewer(dbPath(), Date.now());   // with its -wal and -shm files
       }
-      open();                                   // a fresh database when the old one was moved aside
+      resetJsonNewer(open().db, Date.now());    // opens a fresh database when the old one was moved aside
     },
     close() {
       closed = true;
