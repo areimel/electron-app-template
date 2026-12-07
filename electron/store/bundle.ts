@@ -45,3 +45,43 @@ export function healBundle(raw: unknown): ImportBundle | null {
     collections,
   };
 }
+
+/** What `applyCollections` needs from a collection. */
+export interface BundleCollection {
+  list(): unknown[];
+  replaceAll(items: unknown): void;
+}
+
+/**
+ * Replaces only the collections the bundle contains, then runs `andThen` (the settings update); returns how many
+ * records each collection now holds (after healing). Every target the file touches is read first and its list kept,
+ * so one from a newer version (list() throws) refuses the whole import before anything is replaced. When a later
+ * write or `andThen` fails, the collections already replaced are put back from those lists and the error is
+ * rethrown, so a failed import leaves the data as it was (as far as the put-back writes succeed).
+ */
+export function applyCollections(
+  bundle: ImportBundle, targets: Partial<Record<CollectionName, BundleCollection>>, andThen: () => void = () => undefined,
+): Record<string, number> {
+  const todo = names.flatMap((n) => {
+    const items = bundle.collections[n];
+    const target = targets[n];
+    return Array.isArray(items) && target ? [{ name: n, items, target }] : [];
+  });
+  const before = todo.map((t) => t.target.list());
+  const replaced: number[] = [];
+  const counts: Record<string, number> = {};
+  try {
+    todo.forEach((t, i) => {
+      t.target.replaceAll(t.items);
+      replaced.push(i);
+      counts[t.name] = t.target.list().length;
+    });
+    andThen();
+  } catch (e) {
+    for (const i of replaced) {
+      try { todo[i].target.replaceAll(before[i]); } catch { /* the original error is the one to report */ }
+    }
+    throw e;
+  }
+  return counts;
+}

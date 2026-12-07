@@ -7,6 +7,8 @@ const listeners = new Set<() => void>();
 let listening = false;
 let loaded = false;
 let loading = false;
+/** True once `settings:get` has answered or failed; until then `current` is the defaults. */
+let settled = false;
 
 function publish(next: Settings): void {
   current = next;
@@ -21,8 +23,8 @@ function start(): void {
   if (loaded || loading) return;
   loading = true;
   window.app.invoke("settings:get").then(
-    (s) => { loaded = true; loading = false; publish(s); },
-    () => { loading = false; },   // defaults stay; retried on the next subscribe
+    (s) => { loaded = true; loading = false; settled = true; publish(s); },
+    () => { loading = false; settled = true; publish(current); },   // defaults stay; retried on the next subscribe
   );
 }
 
@@ -40,6 +42,11 @@ async function patchSettings(patch: Partial<Settings>): Promise<void> {
 
 export function useSettings(): [Settings, (patch: Partial<Settings>) => Promise<void>] {
   return [useSyncExternalStore(subscribe, get), patchSettings];
+}
+
+/** False until `settings:get` has answered (or failed); until then the values are defaults. */
+export function useSettingsLoaded(): boolean {
+  return useSyncExternalStore(subscribe, () => settled);
 }
 
 export function useSetting<K extends keyof Settings>(key: K): [Settings[K], (value: Settings[K]) => void] {

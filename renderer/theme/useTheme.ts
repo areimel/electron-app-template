@@ -1,6 +1,6 @@
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { resolveMode, type ResolvedMode, type ThemeId } from "../../shared/theme";
-import { useSettings } from "../hooks/useSettings";
+import { useSettings, useSettingsLoaded } from "../hooks/useSettings";
 import { ensureContrast, inkFor, isHex } from "./color";
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
@@ -39,10 +39,14 @@ export function applyTheme(root: HTMLElement, theme: ThemeId, mode: ResolvedMode
 /** Call once in the shell. Keeps `<html>` in step with the saved theme, mode and accent. */
 export function useTheme(): { theme: ThemeId; mode: ResolvedMode } {
   const [settings] = useSettings();
+  const loaded = useSettingsLoaded();
   const dark = useSystemDark();
   const mode = resolveMode(settings.mode, dark);
+  // Until the saved settings arrive, keep what main.tsx applied from main's initial theme, so a saved
+  // choice does not flash the defaults first.
   useLayoutEffect(() => {
+    if (!loaded) return;
     applyTheme(document.documentElement, settings.theme, mode, settings.accent);
-  }, [settings.theme, mode, settings.accent]);
+  }, [loaded, settings.theme, mode, settings.accent]);
   return { theme: settings.theme, mode };
 }

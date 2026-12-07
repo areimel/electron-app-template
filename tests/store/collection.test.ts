@@ -48,6 +48,14 @@ describe("collection CRUD", () => {
     expect(c.get(t.id)).toEqual(u);
   });
 
+  it("update can keep updatedAt for bookkeeping writes", () => {
+    const c = createCollection(tasks, memory().io);
+    const t = c.create({ title: "a" });
+    const u = c.update(t.id, { done: true }, { keepUpdatedAt: true });
+    expect(u.updatedAt).toBe(t.updatedAt);
+    expect(u.done).toBe(true);
+  });
+
   it("update refuses unknown ids, non-object patches and patches that make the record unusable", () => {
     const c = createCollection(tasks, memory().io);
     const t = c.create({ title: "a" });
