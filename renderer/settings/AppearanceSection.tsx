@@ -1,30 +1,25 @@
 import { useEffect, useState } from "react";
-import { resolveMode, type ThemeId } from "../../shared/theme";
-import type { ModeSetting, Settings } from "../../shared/settings";
+import { resolveVariant } from "../../shared/theme";
+import type { Settings } from "../../shared/settings";
 import { Icon } from "../components/common/Icon";
 import { Button } from "../components/common/Button";
 import { Field } from "../components/common/Field";
-import { Segmented } from "../components/common/Segmented";
 import { TextField } from "../components/common/TextField";
 import { useSettings } from "../hooks/useSettings";
 import { useSystemDark } from "../theme/useTheme";
-import { ThemePicker } from "./ThemePicker";
+import { ThemeControls } from "./ThemeControls";
 import { accentIsHardToRead, normalizeHex } from "./themeTokens";
-
-const MODES: { value: ModeSetting; label: string }[] = [
-  { value: "light", label: "Light" }, { value: "dark", label: "Dark" }, { value: "system", label: "System" },
-];
 
 export function AppearanceSection() {
   const [settings, update] = useSettings();
   const dark = useSystemDark();
-  const mode = resolveMode(settings.mode, dark);
+  const { theme, mode, contrast } = resolveVariant(settings, dark);
   // The theme's own accent and surface, read from the page once the theme has been applied.
   const [themed, setThemed] = useState({ accent: "", surface: "" });
   useEffect(() => {
     const cs = getComputedStyle(document.documentElement);
     setThemed({ accent: cs.getPropertyValue("--accent").trim(), surface: cs.getPropertyValue("--surface").trim() });
-  }, [settings.theme, mode, settings.accent]);
+  }, [theme, mode, contrast, settings.accent]);
   const shown = settings.accent ?? themed.accent;
 
   const save = (patch: Partial<Settings>) => { update(patch).catch((e: unknown) => console.error("Could not save settings:", e)); };
@@ -47,12 +42,7 @@ export function AppearanceSection() {
   return (
     <section className="settings-section" aria-labelledby="set-appearance">
       <h2 id="set-appearance">Appearance</h2>
-      <Field label="Theme" hint="Applies as soon as you pick it.">
-        <ThemePicker value={settings.theme} mode={mode} onChange={(id: ThemeId) => save({ theme: id })} />
-      </Field>
-      <Field label="Mode" hint="System follows your operating system.">
-        <Segmented<ModeSetting> label="Mode" options={MODES} value={settings.mode} onChange={(m) => save({ mode: m })} />
-      </Field>
+      <ThemeControls />
       <Field label="Accent" hint="Replaces the theme's accent colour.">
         <div className="accent-control">
           <div className="accent-row">

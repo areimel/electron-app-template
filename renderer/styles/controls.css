@@ -55,6 +55,7 @@
   border-radius: 1px; background: var(--control-border);
   transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
+.switch:disabled { opacity: 0.45; cursor: not-allowed; }
 .switch.is-on { background: var(--accent); border-color: var(--accent); }
 .switch.is-on .switch-knob { transform: translateX(16px); background: var(--accent-ink); }
 

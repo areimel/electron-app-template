@@ -1,8 +1,8 @@
 import { BrowserWindow, app, nativeTheme, screen, session } from "electron";
 import { join } from "node:path";
 import { brand } from "../shared/brand";
-import type { Settings } from "../shared/settings";
-import { WINDOW_BG } from "../shared/theme";
+import { windowBackground } from "../shared/settings";
+import { resolveVariant } from "../shared/theme";
 import { appUrl } from "./features/appProtocol";
 import { emit } from "./ipc/handle";
 import { log } from "./features/logger";
@@ -32,9 +32,6 @@ export function showWindow(): void {
   w.focus();
 }
 
-const resolvedMode = (): "light" | "dark" => (nativeTheme.shouldUseDarkColors ? "dark" : "light");
-const backgroundFor = (s: Settings): string => WINDOW_BG[s.theme][resolvedMode()];
-
 /** APP_WINDOW_BOUNDS=1280x800 or x,y,w,h: dev aid that overrides saved bounds (ignored when packaged). */
 function boundsOverride(): WindowState["bounds"] | undefined {
   const raw = process.env[`${brand.envPrefix}_WINDOW_BOUNDS`];
@@ -48,6 +45,7 @@ function boundsOverride(): WindowState["bounds"] | undefined {
 export function createWindow(opts: { canHideToTray: () => boolean; onClosed?: () => void }): BrowserWindow {
   const settings = getSettings();
   nativeTheme.themeSource = settings.mode;
+  const variant = resolveVariant(settings, nativeTheme.shouldUseDarkColors);
   dropGuard(); rendererStuck = false;
 
   const override = boundsOverride();
@@ -61,11 +59,11 @@ export function createWindow(opts: { canHideToTray: () => boolean; onClosed?: ()
     minWidth: MIN.width, minHeight: MIN.height,
     title: brand.name,
     show: false,                                   // shown on ready-to-show: no white flash
-    backgroundColor: backgroundFor(settings),
+    backgroundColor: windowBackground(settings, nativeTheme.shouldUseDarkColors),
     webPreferences: {
       preload: join(__dirname, "preload.js"),
       contextIsolation: true, nodeIntegration: false, sandbox: true,
-      additionalArguments: [`--app-theme=${settings.theme}:${resolvedMode()}`],
+      additionalArguments: [`--app-theme=${variant.theme}:${variant.mode}:${variant.contrast}`],
     },
   });
   win = w;
@@ -83,7 +81,7 @@ export function createWindow(opts: { canHideToTray: () => boolean; onClosed?: ()
   w.webContents.on("did-start-navigation", (e) => { if (e.isMainFrame && !e.isSameDocument) { dropGuard(); rendererStuck = false; } });
 
   // Keeps the ground colour in step with the theme so resizes and reloads never flash the wrong one.
-  const paint = (): void => { if (!w.isDestroyed()) w.setBackgroundColor(backgroundFor(getSettings())); };
+  const paint = (): void => { if (!w.isDestroyed()) w.setBackgroundColor(windowBackground(getSettings(), nativeTheme.shouldUseDarkColors)); };
   const offSettings = onSettingsChanged((s) => { nativeTheme.themeSource = s.mode; paint(); });
   nativeTheme.on("updated", paint);
 

@@ -14,9 +14,9 @@ Today there is one window: `window.ts` keeps a single `win`, `getWindow()` retur
 
 All copy is English, written inline. Moving it out means a message catalogue per language, a lookup in the page (a library such as i18next or a small `t()` of your own) and a language setting in `shared/settings.ts`. Gotcha: some strings live in main (native menu labels from `shared/commands.ts`, dialog titles, tray, notifications, error messages from `handle`), so main needs the catalogue too, and the menu must rebuild when the language changes. Helpers that build words or units (`renderer/utils/format.ts`, `renderer/apps/news/relativeTime.ts`) will need the locale too.
 
-## SQLite
+## PostgreSQL and other server databases
 
-Data is JSON files (`{version, items}`), read whole and written whole, fine for thousands of small records and wrong for large or relational data. To move to SQLite keep the shape the page sees: implement the `Collection` interface in `electron/store/collectionCore.ts` over SQL in the main process only, so `useCollection` and the `data:*` channels do not change. Gotcha: a native module such as `better-sqlite3` must be built for Electron's Node version (and approved in `pnpm-workspace.yaml` `allowBuilds`) and unpacked from the asar in `electron-builder.yml`; Node's built-in `node:sqlite` avoids that if the Node bundled with your Electron version has it (check `process.versions.node`). Also write a one-time import of the old JSON files so existing users keep their data, and keep export/import working.
+SQLite is built, as a second store backend beside JSON (one constant in `electron/store/config.ts`; see `choose-a-data-source.md`). A server database is not. `docs/guides/choose-a-data-source.md` has the outline: why it is not built (the store is synchronous, and main's network rule allows only the configured hosts), the two designs (an async collection API, or a synchronous cache with asynchronous write-behind), how connections and credentials stay in main, and where it plugs in (the `StoreBackend` interface in `electron/store/backend.ts`).
 
 ## Code signing
 

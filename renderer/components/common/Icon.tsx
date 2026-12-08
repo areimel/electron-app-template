@@ -12,6 +12,7 @@ const PATHS = {
   system: "M7 7h10v10H7z M10 10h4v4h-4z M9 3v4 M15 3v4 M9 17v4 M15 17v4 M3 9h4 M3 15h4 M17 9h4 M17 15h4",
   news: "M4 4h13v16H6a2 2 0 0 1-2-2z M17 8h3v10a2 2 0 0 1-2 2 M7 8h7 M7 12h7 M7 16h4",
   player: "M3 5h18v14H3z M10 9v6l5-3z",
+  styleguide: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M16.5 13v7 M13 16.5h7",
 
   // Shell
   home: "M3 11l9-8 9 8 M5 9.5V21h5v-6h4v6h5V9.5",
@@ -32,6 +33,8 @@ const PATHS = {
   folder: "M3 6h7l2 2h9v12H3z",
   refresh: "M3 4v6h6 M21 20v-6h-6 M20.5 9A8.5 8.5 0 0 0 5.6 5.6L3 10 M3.5 15a8.5 8.5 0 0 0 14.9 3.4L21 14",
   external: "M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6",
+  chevronLeft: "M15 5l-7 7 7 7",
+  chevronRight: "M9 5l7 7-7 7",
   chevronUp: "M5 15l7-7 7 7",
   chevronDown: "M5 9l7 7 7-7",
   warning: "M12 3L2.5 20h19z M12 10v5 M12 17.5h.01",
@@ -47,6 +50,8 @@ const PATHS = {
 } as const;
 
 export type IconName = keyof typeof PATHS;
+
+export const ICON_NAMES = Object.keys(PATHS) as IconName[];
 
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return (

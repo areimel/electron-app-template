@@ -1,10 +1,8 @@
 import { BrowserWindow, nativeTheme } from "electron";
-import { SETTINGS_VERSION, classifySettingsFile, defaultSettings, healSettings, healSettingsPatch, type Settings } from "../../shared/settings";
-import { WINDOW_BG } from "../../shared/theme";
+import { SETTINGS_VERSION, classifySettingsFile, defaultSettings, healSettings, healSettingsPatch, windowBackground, type Settings } from "../../shared/settings";
 import { log } from "../features/logger";
-import { quarantineJson, readJsonFile, removeJson, writeJson } from "./jsonStore";
+import { getBackend } from "./backend";
 
-const FILE = "settings.json";
 const listeners = new Set<(s: Settings) => void>();
 let current: Settings | null = null;
 let newer = false;      // the file was written by a newer version: use defaults and never overwrite it
@@ -12,31 +10,41 @@ let damaged = false;    // the file exists but is not settings: moved aside befo
 
 export function getSettings(): Settings {
   if (current) return current;
-  const r = readJsonFile(FILE);
-  if (r.status === "missing") return (current = defaultSettings());
-  const kind = r.status === "unreadable" ? "damaged" : classifySettingsFile(r.value);
+  const store = getBackend();
+  if (store.isNewer("settings")) {
+    newer = true;
+    log.warn("settings", "The settings were saved by a newer version; using defaults and leaving them alone");
+    return (current = defaultSettings());
+  }
+  let raw: unknown;
+  try { raw = store.settings.read(); } catch { damaged = true; return (current = defaultSettings()); }
+  if (raw === undefined) return (current = defaultSettings());
+  const kind = classifySettingsFile(raw);
   newer = kind === "newer";
   damaged = kind === "damaged";
-  if (newer) log.warn("settings", "settings.json was saved by a newer version; using defaults and leaving the file alone");
-  return (current = r.status === "ok" && kind === "ok" ? healSettings(r.value) : defaultSettings());
+  if (newer) log.warn("settings", "The settings were saved by a newer version; using defaults and leaving them alone");
+  return (current = kind === "ok" ? healSettings(raw) : defaultSettings());
 }
 
-/** Persists unless the file belongs to a newer version; a damaged file is moved aside first, never overwritten. */
+/** Persists unless the settings belong to a newer version; damaged ones are moved aside first, never overwritten. */
 function persist(next: Settings): void {
   if (newer) return;
+  const store = getBackend();
   if (damaged) {
-    try { log.warn("settings", `settings.json is unreadable; moved to ${quarantineJson(FILE)}`); damaged = false; } catch (e) {
-      log.error("settings", "Could not move the unreadable settings.json aside; not saving", e);
+    try { store.settings.quarantine(); damaged = false; } catch (e) {
+      log.error("settings", "Could not move the unreadable settings aside; not saving", e);
       return;
     }
   }
-  writeJson(FILE, { version: SETTINGS_VERSION, values: next });
+  try {
+    store.settings.write({ version: SETTINGS_VERSION, values: next as unknown as Record<string, unknown> });
+  } catch (e) { log.error("settings", "Could not save the settings", e); }
 }
 
 /** nativeTheme follows the mode (menus, dialogs, prefers-color-scheme); the window background follows the theme. */
 export function applySettingsToNative(s: Settings = getSettings()): void {
   nativeTheme.themeSource = s.mode;
-  const bg = WINDOW_BG[s.theme][nativeTheme.shouldUseDarkColors ? "dark" : "light"];
+  const bg = windowBackground(s, nativeTheme.shouldUseDarkColors);
   for (const win of BrowserWindow.getAllWindows()) if (!win.isDestroyed()) win.setBackgroundColor(bg);
 }
 
@@ -58,9 +66,9 @@ export function updateSettings(patch: unknown): Settings {
   return next;
 }
 
-/** Data reset: back to defaults and the file removed. */
+/** Data reset: back to defaults and the stored settings removed (newer data is moved aside by resetData first). */
 export function resetSettings(): Settings {
-  try { removeJson(FILE); } catch { /* nothing to delete */ }
+  try { getBackend().settings.clear(); } catch (e) { log.error("settings", "Could not clear the settings", e); }
   newer = damaged = false;
   current = defaultSettings();
   applySettingsToNative(current);

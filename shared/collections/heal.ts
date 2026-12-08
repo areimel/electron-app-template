@@ -3,9 +3,12 @@
 export const isObject = (x: unknown): x is Record<string, unknown> =>
   typeof x === "object" && x !== null && !Array.isArray(x);
 
-/** A string cut to `max` characters; anything else becomes `fallback`. */
+/**
+ * A string without NUL characters, cut to `max` characters; anything else becomes `fallback`. NUL is dropped because
+ * SQLite text ends at it (the SQLite backend would read back a shorter value than was healed).
+ */
 export function str(x: unknown, max: number, fallback = ""): string {
-  return typeof x === "string" ? x.slice(0, max) : fallback;
+  return typeof x === "string" ? x.replace(/\u0000/g, "").slice(0, max) : fallback;
 }
 
 export const bool = (x: unknown, fallback: boolean): boolean => (typeof x === "boolean" ? x : fallback);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildBundle, healBundle } from "../../electron/store/bundle";
+import { applyCollections, buildBundle, healBundle } from "../../electron/store/bundle";
 import { createCollection } from "../../electron/store/collectionCore";
 import { brand } from "../../shared/brand";
 import { tasks } from "../../shared/collections/tasks";
@@ -13,7 +13,7 @@ describe("bundle", () => {
     n.create({ title: "Hello", body: "World", pinned: true });
     t.create({ title: "One", due: "2026-01-02" });
     t.create({ title: "Two", done: true });
-    const settings = { ...defaultSettings(), theme: "kraft" as const, accent: "#112233" };
+    const settings = { ...defaultSettings(), lightTheme: "kraft" as const, accent: "#112233" };
 
     const json = JSON.stringify(buildBundle(settings, { notes: n.list(), tasks: t.list(), snippets: [] }, new Date("2026-11-17T10:00:00Z")));
     const bundle = healBundle(JSON.parse(json));
@@ -59,5 +59,40 @@ describe("bundle", () => {
     const t = createCollection(tasks);
     t.replaceAll(b?.collections.tasks);
     expect(t.list().map((r) => r.title)).toEqual(["ok", "y"]);
+  });
+});
+
+describe("applyCollections", () => {
+  const bundleWith = (collections: Record<string, unknown[]>) =>
+    healBundle({ format: brand.packageName, version: 1, exportedAt: "", settings: {}, collections })!;
+
+  it("replaces only the collections the bundle holds and counts them", () => {
+    const n = createCollection(notes);
+    const t = createCollection(tasks);
+    t.create({ title: "Keep me" });
+    const counts = applyCollections(bundleWith({ notes: [{ title: "A" }, { title: "B" }] }), { notes: n, tasks: t });
+    expect(counts).toEqual({ notes: 2 });
+    expect(t.list().map((x) => x.title)).toEqual(["Keep me"]);
+  });
+
+  it("puts back the collections already replaced when a later step fails", () => {
+    const n = createCollection(notes);
+    const t = createCollection(tasks);
+    n.create({ title: "Old note" });
+    t.create({ title: "Old task" });
+    const before = n.list();
+    const failing = { list: () => t.list(), replaceAll: () => { throw new Error("disk full"); } };
+    expect(() => applyCollections(bundleWith({ notes: [{ title: "New" }], tasks: [{ title: "New" }] }), { notes: n, tasks: failing }))
+      .toThrow("disk full");
+    expect(n.list()).toEqual(before);
+  });
+
+  it("puts everything back when the settings step fails", () => {
+    const n = createCollection(notes);
+    n.create({ title: "Old note" });
+    const before = n.list();
+    expect(() => applyCollections(bundleWith({ notes: [{ title: "New" }] }), { notes: n }, () => { throw new Error("nope"); }))
+      .toThrow("nope");
+    expect(n.list()).toEqual(before);
   });
 });

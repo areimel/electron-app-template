@@ -6,8 +6,9 @@ import { pickOpenFile, pickSaveFile } from "../features/files";
 import { clearNewsCache } from "../features/news";
 import { clearRecents } from "../features/recents";
 import { getWindow } from "../window";
+import { getBackend } from "./backend";
 import { collection } from "./collection";
-import { buildBundle, healBundle } from "./bundle";
+import { applyCollections, buildBundle, healBundle } from "./bundle";
 import { getSettings, resetSettings, updateSettings } from "./settings";
 
 const MAX_IMPORT_BYTES = 50 * 1024 * 1024;
@@ -35,15 +36,10 @@ export async function importData(): Promise<{ imported: boolean; counts: Record<
   if (!getWindow()) return { imported: false, counts: {} };
   const bundle = healBundle(raw);
   if (!bundle) throw new Error(`That file is not an export from ${brand.name}.`);
-  const present = names.filter((n) => bundle.collections[n] !== undefined);
-  // list() throws for a collection saved by a newer version: refuse before anything is replaced.
-  for (const n of present) collection(n).list();
-  const counts: Record<string, number> = {};
-  for (const n of present) {
-    collection(n).replaceAll(bundle.collections[n]);
-    counts[n] = collection(n).list().length;
-  }
-  updateSettings(bundle.settings);
+  // All or nothing: a newer-version collection refuses before any write; a failed write (or settings update)
+  // puts back the collections already replaced, then throws.
+  const targets = Object.fromEntries(names.map((n) => [n, collection(n)]));
+  const counts = applyCollections(bundle, targets, () => updateSettings(bundle.settings));
   return { imported: true, counts };
 }
 
@@ -52,6 +48,8 @@ export async function importData(): Promise<{ imported: boolean; counts: Record<
  * pushed to the renderer by the listeners. The window position and the log files are kept on purpose.
  */
 export function resetData(): void {
+  const store = getBackend();
+  if (store.isNewer()) store.resetNewer();   // data from a newer version is moved aside, not deleted
   for (const n of names) collection(n).clear();
   resetSettings();
   clearRecents();

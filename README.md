@@ -4,7 +4,7 @@ A starter for desktop apps. It is a working Electron app that opens on a menu of
 
 Clone it, rename it, delete the demos you do not need, and build your app on what is left. Read the code to learn how desktop apps fit together.
 
-Stack: Electron 45, React 19, TypeScript (strict), Vite 8, esbuild for the main process, vitest, pnpm 11. License: MIT.
+Stack: Electron 45, React 19, TypeScript (strict), Vite 8, esbuild for the main process, vitest, Playwright, pnpm 11. License: MIT.
 
 ## Live site
 
@@ -14,6 +14,7 @@ Stack: Electron 45, React 19, TypeScript (strict), Vite 8, esbuild for the main 
 
 - Node 24 and pnpm 11 (the exact pnpm version is pinned in `package.json`; `corepack enable` provides it).
 - Linux is where it was developed and tested. Windows and macOS builds are configured but have never been run.
+- For `pnpm test:e2e` and the screenshot command (`scripts/capture.mjs`): Xephyr (a nested X display) or Xvfb. Xvfb is the fallback; CI uses it.
 - For rebuilding the placeholder icons only: ImageMagick (`convert`).
 
 ## Quick start
@@ -23,7 +24,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm dev` starts the Vite dev server on port 5173 (it stops with an error if that port is taken; `APP_DEV_PORT=5199 pnpm dev` uses another), bundles the main process in watch mode and opens the window. Page changes reload live; main process changes need a restart.
+`pnpm dev` starts the Vite dev server on port 5173, or the next free port if another project holds it (`APP_DEV_PORT=5199 pnpm dev` starts the search elsewhere), bundles the main process in watch mode and opens the window. Page changes reload live; main process changes need a restart.
 
 Before a commit run `pnpm typecheck && pnpm test` and check that it exits 0.
 
@@ -40,7 +41,7 @@ Before a commit run `pnpm typecheck && pnpm test` and check that it exits 0.
 | News | Hacker News front page | Network calls through main, cache, loading, offline and error states, opening links safely |
 | Player | One local video or audio file | A custom file protocol that serves a single chosen file, fullscreen |
 
-Also built in: Settings (three themes, each in light and dark, an accent colour override, close to tray, notifications, export, import and reset of your data, About with the changelog and credits), a command palette (`Ctrl/Cmd+K`), a shortcut help (`?`), a native menu, deep links (`app-template://open/notes`) and a website template in `website/`.
+Also built in: Settings (five themes, Blueprint, Graphite, Kraft, Gruvbox and Kojima, each in soft or hard contrast and in light or dark, an accent colour override, close to tray, notifications, export, import and reset of your data, About with the changelog and credits), saved data as JSON files or one SQLite database (one constant to switch), a command palette (`Ctrl/Cmd+K`), a shortcut help (`?`), a native menu, deep links (`app-template://open/notes`), a dev-only styleguide of every token and component, and a website template in `website/`.
 
 ## Make it your own
 
@@ -51,7 +52,8 @@ Start with `docs/guides/start-a-new-app.md`. In short:
 3. Replace the icons in `build/` (`icons/<N>x<N>.png`, `icon.png`, `tray.png`) with your own, or regenerate the placeholders with `node scripts/make-icons.mjs`.
 4. Set the placeholders: `links.website` in `shared/brand.ts` is `https://example.com/`, and the repository URL (`github.com/areimel/electron-app-template`) is a guess.
 5. Replace `LICENSE`, this README, `CHANGELOG.md` and `THIRD_PARTY_NOTICES.md`.
-6. Remove demos with `docs/guides/remove-a-demo.md`.
+6. Choose where data lives (`docs/guides/choose-a-data-source.md`): JSON, the default, or SQLite.
+7. Remove demos with `docs/guides/remove-a-demo.md`.
 
 ## Scripts
 
@@ -60,18 +62,24 @@ Start with `docs/guides/start-a-new-app.md`. In short:
 | `pnpm dev` | Vite + main process watch + Electron |
 | `pnpm typecheck` | type-checks the page, shared code and tests, then the main process |
 | `pnpm test` | vitest, pure logic only (no Electron window) |
+| `pnpm test:e2e` | Playwright on the built app, both store backends, in a nested display |
+| `pnpm theme:check [id]` | contrast check of every theme variant, or one |
 | `pnpm build` | typecheck, then the page into `dist-renderer/` and the main process into `dist-electron/` |
-| `pnpm dist` | build, then a Linux `.deb` in `release/` |
+| `pnpm build:release` | as `build`, without the dev-only styleguide, then a check that none leaked in |
+| `pnpm dist` | `build:release`, then a Linux `.deb` in `release/` |
 | `pnpm dist:win`, `pnpm dist:mac` | build, then a Windows installer or a macOS dmg (configured, never run) |
+| `node scripts/capture.mjs --out shot.png` | screenshot of the built app in a nested display (`--stop` shuts it down) |
 | `node scripts/make-icons.mjs` | regenerate placeholder icons |
 
 ## Project layout
 
 ```
-electron/     main process: window, menu, tray, IPC handlers, file store, features
+electron/     main process: window, menu, tray, IPC handlers, store (JSON and SQLite backends), features
 shared/       code both sides import: brand, IPC channel declarations, collections, commands, settings, themes
-renderer/     the page: shell, apps/ (the demos), settings, theme, components, hooks
+renderer/     the page: shell, apps/ (the demos and the dev-only styleguide), settings, theme, components, hooks
 tests/        vitest tests
+e2e/          Playwright tests on the built app
+scripts/      dev, build, release check, theme check, screenshot and display helpers
 docs/guides/  task guides
 website/      Astro site template
 ```
@@ -113,17 +121,19 @@ Deploy by running the manual **Deploy website** workflow: `gh workflow run websi
 - `docs/guides/start-a-new-app.md`: clone, rebrand, cut demos, first run
 - `docs/guides/add-an-app.md`: a new sheet
 - `docs/guides/remove-a-demo.md`: what to delete, per demo
-- `docs/guides/add-a-stored-collection.md`: saved records
+- `docs/guides/add-a-stored-collection.md`: saved records (JSON, or a table under SQLite)
+- `docs/guides/choose-a-data-source.md`: JSON or SQLite, how to switch, what happens to existing data, PostgreSQL (not built)
 - `docs/guides/add-an-ipc-channel.md`: page to main process
-- `docs/guides/add-a-theme.md`
+- `docs/guides/add-a-theme.md`: a theme, its soft and hard variants, the contrast check
 - `docs/guides/add-a-command.md`: shortcut, menu item, palette entry
-- `docs/guides/not-built.md`: auto-update, multiple windows, translations, SQLite, code signing (outlines only)
+- `docs/guides/styleguide.md`: the dev-only catalogue of tokens and components, and how to add a sheet
+- `docs/guides/not-built.md`: auto-update, multiple windows, translations, code signing (outlines only)
 - `CLAUDE.md`: architecture and rules (also the instructions coding agents read)
 - `docs/superpowers/specs/2026-11-17-app-template-design.md`: why it is built this way
 
 ## Known gaps
 
-Checked by tests and screenshot runs, but never tried by a person: the tray icon and menu, notifications, close to tray, file dialogs, drag and drop from a file manager, quitting with unsaved Editor changes, deep links and the file association on an installed copy, the clipboard on Wayland, fullscreen in the Player, following a live system light/dark change, the installed `.deb`, the Windows and macOS builds, and real form delivery on the website. Not built: auto-update, multiple windows, translations, SQLite, code signing. See `TODO.md`.
+Checked by tests and screenshot runs, but never tried by a person: the tray icon and menu, notifications, close to tray, file dialogs, drag and drop from a file manager, quitting with unsaved Editor changes, deep links and the file association on an installed copy, the clipboard on Wayland, fullscreen in the Player, following a live system light/dark change, the installed `.deb`, the Windows and macOS builds, and real form delivery on the website. Not built: auto-update, multiple windows, translations, PostgreSQL, code signing. See `TODO.md`.
 
 ## License
 

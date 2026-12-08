@@ -13,7 +13,7 @@ pnpm install
 pnpm dev
 ```
 
-Needs Node 24 and pnpm 11 (`packageManager` in `package.json` pins the exact pnpm version). `pnpm dev` starts Vite on port 5173 and stops with a message if that port is taken; set `APP_DEV_PORT` to use another. On Linux it adds `--no-sandbox` for you when the downloaded `chrome-sandbox` is not setuid root; that is a dev-only workaround.
+Needs Node 24 and pnpm 11 (`packageManager` in `package.json` pins the exact pnpm version). `pnpm dev` starts Vite on port 5173, or on the next free port if that one is taken (it logs which); `APP_DEV_PORT` sets the starting port. On Linux it adds `--no-sandbox` for you when the downloaded `chrome-sandbox` is not setuid root; that is a dev-only workaround.
 
 Confirm the starting point is green before you change anything:
 

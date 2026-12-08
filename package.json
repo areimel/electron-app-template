@@ -8,13 +8,16 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "theme:check": "node scripts/theme-check.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.electron.json --noEmit",
     "build:electron": "node scripts/build-electron.mjs",
     "build": "pnpm typecheck && vite build --configLoader runner && pnpm build:electron",
     "test": "vitest run --configLoader runner",
-    "dist": "pnpm build && electron-builder --linux deb --x64",
-    "dist:win": "pnpm build && electron-builder --win nsis --x64",
-    "dist:mac": "pnpm build && electron-builder --mac dmg"
+    "build:release": "pnpm typecheck && vite build --configLoader runner --mode release && pnpm build:electron && node scripts/check-release.mjs",
+    "dist": "pnpm build:release && electron-builder --linux deb --x64",
+    "dist:win": "pnpm build:release && electron-builder --win nsis --x64",
+    "dist:mac": "pnpm build:release && electron-builder --mac dmg",
+    "test:e2e": "vite build --configLoader runner && pnpm build:electron && playwright test"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.0",
@@ -24,6 +27,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
