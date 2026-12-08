@@ -24,7 +24,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm dev` starts the Vite dev server on port 5173 (it stops with an error if that port is taken; `APP_DEV_PORT=5199 pnpm dev` uses another), bundles the main process in watch mode and opens the window. Page changes reload live; main process changes need a restart.
+`pnpm dev` starts the Vite dev server on port 5173, or the next free port if another project holds it (`APP_DEV_PORT=5199 pnpm dev` starts the search elsewhere), bundles the main process in watch mode and opens the window. Page changes reload live; main process changes need a restart.
 
 Before a commit run `pnpm typecheck && pnpm test` and check that it exits 0.
 

@@ -9,7 +9,7 @@ Design: `docs/superpowers/specs/2026-11-17-app-template-design.md` (intent, deci
 ## Commands
 
 ```bash
-pnpm dev            # vite (port 5173, strict; APP_DEV_PORT=5199 pnpm dev for another) + esbuild watch + Electron
+pnpm dev            # vite (first free port from 5173, or from APP_DEV_PORT) + esbuild watch + Electron
 pnpm typecheck      # renderer/shared/tests tsconfig, then the electron tsconfig
 pnpm test           # vitest (pure logic only; no Electron, no DOM)
 pnpm theme:check [id]   # contrast check of every theme variant, or one id (rules: renderer/theme/contrastRules.ts)
@@ -212,7 +212,7 @@ APP_CAPTURE_EVAL='document.title' \
 ```
 
 - Always pass `--user-data-dir` in direct runs: it keeps your real data out of the capture, and the single-instance lock is per profile, so a capture still runs while a dev copy is open. Seed a profile by writing `notes.json`, `tasks.json`, `snippets.json` or `settings.json` there before launching (shapes above; ids are 16 hex characters). A SQLite profile imports those files on first open.
-- A deep link or a `.md` file as the last argument opens that sheet or the Editor. `pnpm dev` needs its port free (`strictPort`; it stops with a message if not, and `APP_DEV_PORT` picks another); building first and running `electron .` avoids the dev server.
+- A deep link or a `.md` file as the last argument opens that sheet or the Editor. `pnpm dev` takes the first free port from 5173 (or `APP_DEV_PORT`), so it runs beside other projects; building first and running `electron .` avoids the dev server.
 - `--no-sandbox` is needed in dev on Linux because the npm-installed `chrome-sandbox` is not setuid root; `pnpm dev` adds it when needed. The packaged `.deb` is meant to run sandboxed.
 - Keys are sent as Electron key codes: single characters (`n`, `?`, `shift+/`) work; check others (`Down`, `Tab`, `Return`) against the result. Shortcuts are ignored while a text field has focus.
 - Light/dark and themes: the window follows the OS in `system` mode; set them by seeding `settings.json` with `{"version":1,"values":{"lightTheme":"kraft","darkTheme":"kraft","mode":"dark","darkContrast":"soft"}}`. Old single-`theme` files still load.

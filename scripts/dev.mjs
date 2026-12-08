@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
+import { findFreePort } from "./lib/devPort.mjs";
 
 // The npm-installed chrome-sandbox is never setuid root, so Chromium's SUID sandbox aborts.
 // In dev only, fall back to --no-sandbox when it is not (the packaged .deb installs it setuid).
@@ -23,13 +24,16 @@ const stop = () => children.forEach((c) => c.kill("SIGTERM"));
 process.on("SIGINT", () => { stop(); process.exit(0); });
 process.on("SIGTERM", () => { stop(); process.exit(0); });
 
-// APP_DEV_PORT picks the Vite port (default 5173). Vite runs with strictPort, so if another project already
-// holds the port Vite exits, and we stop here instead of pointing Electron at that other project's page.
-const port = Number(process.env.APP_DEV_PORT) || 5173;
+// Use the first free port from APP_DEV_PORT (default 5173), so several projects can run at once. Vite then runs
+// with strictPort on exactly that port: if it were taken in the meantime Vite exits, and we stop here instead of
+// pointing Electron at another project's page.
+const base = Number(process.env.APP_DEV_PORT) || 5173;
+const port = await findFreePort(base);
+if (port !== base) console.log(`[dev] port ${base} is in use; using ${port}`);
 const url = `http://localhost:${port}`;
 const vite = run("pnpm", ["exec", "vite", "--configLoader", "runner"], { APP_DEV_PORT: String(port) });
 vite.on("exit", (code) => {
-  console.error(`[dev] Vite stopped (exit ${code}). If port ${port} is in use, set APP_DEV_PORT to a free one.`);
+  console.error(`[dev] Vite stopped (exit ${code}). If port ${port} was taken just now, run pnpm dev again.`);
   stop();
   process.exit(1);
 });
