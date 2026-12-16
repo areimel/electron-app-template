@@ -1,0 +1,14 @@
+/* System meters: BarList rows restyled so the percentage is the one large numeral; the rest stays quiet. */
+.system-widget { flex: 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.system-widget-meters { gap: var(--sp-3); }
+.system-widget-meters .bar-list-row {
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label count" "track track";
+  row-gap: var(--sp-1); padding: 0; min-height: 0; align-items: baseline;
+}
+.system-widget-meters .bar-list-label { grid-area: label; color: var(--text-muted); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.08em; }
+.system-widget-meters .bar-list-track { grid-area: track; height: 4px; }
+.system-widget-meters .bar-list-count {
+  grid-area: count; color: var(--text); font-family: var(--font-display); font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums; font-size: var(--fs-3xl); line-height: 1;
+}
+.system-widget-meters .bar-list-count::after { content: "%"; font-size: var(--fs-lg); color: var(--text-muted); margin-left: 2px; }

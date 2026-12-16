@@ -19,9 +19,13 @@ export const v: {
   /** A string as above, with every line break and control character replaced by a space: safe to put in a one-line log. */
   line(o?: { max?: number }): Check<string>;
   int(min: number, max: number): Check<number>;
+  /** Any finite number (no NaN or Infinity); range it afterwards, e.g. by clamping in a heal(). */
+  number: Check<number>;
   bool: Check<boolean>;
   oneOf<T extends string>(values: readonly T[]): Check<T>;
   nullable<T>(c: Check<T>): Check<T | null>;
+  /** Absent (undefined) or passing `c`: for the fields of a partial patch inside v.object. */
+  optional<T>(c: Check<T>): Check<T | undefined>;
   /** A plain object with exactly these fields, each checked. Other keys are dropped from the result. */
   object<S extends Record<string, Check<unknown>>>(shape: S): Check<{ [K in keyof S]: ReturnType<S[K]> }>;
   recordId: Check<string>;            // isRecordId
@@ -52,10 +56,12 @@ export const v: {
     if (typeof x !== "number" || !Number.isInteger(x) || x < min || x > max) return bad(at, `an integer from ${min} to ${max}`);
     return x;
   },
+  number: (x, at) => (typeof x === "number" && Number.isFinite(x) ? x : bad(at, "a finite number")),
   bool: (x, at) => (typeof x === "boolean" ? x : bad(at, "a boolean")),
   oneOf: <T extends string>(values: readonly T[]): Check<T> => (x, at) =>
     typeof x === "string" && (values as readonly string[]).includes(x) ? (x as T) : bad(at, `one of ${values.join(", ")}`),
   nullable: (c) => (x, at) => (x === null ? null : c(x, at)),
+  optional: (c) => (x, at) => (x === undefined ? undefined : c(x, at)),
   object: <S extends Record<string, Check<unknown>>>(shape: S): Check<{ [K in keyof S]: ReturnType<S[K]> }> => (x, at) => {
     if (typeof x !== "object" || x === null || Array.isArray(x)) return bad(at, `an object with ${Object.keys(shape).join(", ")}`);
     const o = x as Record<string, unknown>;

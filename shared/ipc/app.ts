@@ -27,7 +27,7 @@ export const appIpc = {
   "window:run": invoke<[MenuAction], void>(),            // a menu action; reload and dev tools are refused when packaged
   "window:get-state": invoke<[], WindowFrameState>(),
   "window:state-changed": event<WindowFrameState>(),
-  "log:write": invoke<[level: "info" | "warn" | "error", message: string], void>(),  // max 2 000 chars, 20/min
+  "log:write": invoke<[level: "info" | "warn" | "error", message: string], void>({ widget: true }),  // max 2 000 chars, 20/min
   "links:open": invoke<[LinkKey], void>(),
   "app:get-launch-options": invoke<[], LaunchInfo>(),
   "app:set-launch-options": invoke<[LaunchOptions], void>(),   // applies on the next start

@@ -4,6 +4,7 @@ import { useSetting } from "../hooks/useSettings";
 import { AboutSection } from "./AboutSection";
 import { AppearanceSection } from "./AppearanceSection";
 import { DataSection } from "./DataSection";
+import { WidgetsSection } from "./WidgetsSection";
 import { X11Field } from "./X11Field";
 import "./settings.css";
 
@@ -32,6 +33,7 @@ export function SettingsScreen() {
         <h1>Settings</h1>
         <AppearanceSection />
         <BehaviourSection />
+        <WidgetsSection />
         <DataSection />
         <AboutSection />
       </div>

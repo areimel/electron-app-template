@@ -2,6 +2,8 @@
 
 Each demo is a folder in `renderer/apps/` and one entry in the registry. Demos that need the main process also have IPC channels and feature files. Remove one demo at a time and run `pnpm typecheck && pnpm test` after each; the type checker finds most leftovers.
 
+Timer, System info, Tasks and News also have a desktop widget (`add-a-widget.md`); the lines for it are under each of them below. The widget plumbing itself (`renderer/widget/`, `electron/features/widgets*.ts`, `shared/widgets.ts`) and the Clock widget are not part of any demo. Keep them.
+
 The shell, Settings, themes, the collection store, `useCollection`, IPC, the common components and `shared/commands.ts` are not part of any demo. Keep them.
 
 ## Every demo
@@ -31,6 +33,7 @@ The main-process files are only needed by the demo named. "Index lines" means th
 ### Tasks (renderer only)
 
 - Test: `tests/apps/tasksModel.test.ts`.
+- Widget: the `*Widget.tsx` and `*Widget.css` files in the folder go with it. In `shared/widgets.ts` remove the id from `WIDGET_IDS` and its entry in `WIDGETS`, and in `renderer/widget/registry.ts` remove its line. Then fix the tests that name the widgets (`tests/widgetRegistry.test.ts` follows `WIDGET_IDS`; check `tests/widgets.test.ts`, `tests/main/widgetsModel.test.ts`, `tests/widgetsSectionModel.test.ts`, `tests/ipcAudience.test.ts`) and the widget list in `e2e/widgets.spec.ts`. The Tasks widget lists `tasks` in its `collections`; if you also remove the collection, nothing else in the widgets names it.
 - Collection `tasks`: same choice as Notes. `tests/store/collection.test.ts` uses the tasks spec as its main sample, so keep the spec file if you only want the sheet gone.
 
 ### Editor
@@ -53,6 +56,7 @@ The main-process files are only needed by the demo named. "Index lines" means th
 ### Timer
 
 - Delete: `shared/ipc/timer.ts`, `electron/ipc/timer.ts`, index lines, `electron/features/timer.ts`, `electron/features/timerModel.ts`, `tests/apps/timerModel.test.ts`.
+- Widget: the `*Widget.tsx` and `*Widget.css` files in the folder go with it. In `shared/widgets.ts` remove the id from `WIDGET_IDS` and its entry in `WIDGETS`, and in `renderer/widget/registry.ts` remove its line. Then fix the tests that name the widgets (`tests/widgetRegistry.test.ts` follows `WIDGET_IDS`; check `tests/widgets.test.ts`, `tests/main/widgetsModel.test.ts`, `tests/widgetsSectionModel.test.ts`, `tests/ipcAudience.test.ts`) and the widget list in `e2e/widgets.spec.ts`. The widget uses `renderer/apps/timer/useTimer.ts`, which goes with the folder.
 - `electron/main.ts`: remove the `shutdownTimer` import and its call in `shutdown()`.
 - `electron/features/notifications.ts` is used only by the Timer. Keep it if you want notifications in your own app; otherwise delete it and the "Notifications" switch in `renderer/settings/SettingsScreen.tsx` (the `notifications` setting in `shared/settings.ts` and its tests are separate; leave them or remove everywhere).
 - `electron/features/tray.ts` is created in `main.ts` and used by close-to-tray, so it stays unless you also remove the tray (then `createTray`, `hasTray`, the `closeToTray` setting and its Settings switch go too).
@@ -60,10 +64,12 @@ The main-process files are only needed by the demo named. "Index lines" means th
 ### System info
 
 - Delete: `shared/ipc/system.ts`, `electron/ipc/system.ts`, index lines, `electron/features/systemInfo.ts`, `electron/features/systemModel.ts`, `tests/apps/systemModel.test.ts`.
+- Widget: the `*Widget.tsx` and `*Widget.css` files in the folder go with it. In `shared/widgets.ts` remove the id from `WIDGET_IDS` and its entry in `WIDGETS`, and in `renderer/widget/registry.ts` remove its line. Then fix the tests that name the widgets (`tests/widgetRegistry.test.ts` follows `WIDGET_IDS`; check `tests/widgets.test.ts`, `tests/main/widgetsModel.test.ts`, `tests/widgetsSectionModel.test.ts`, `tests/ipcAudience.test.ts`) and the widget list in `e2e/widgets.spec.ts`.
 
 ### News
 
 - Delete: `shared/ipc/news.ts`, `electron/ipc/news.ts`, index lines, `electron/features/news.ts`, `electron/features/newsModel.ts`, `tests/apps/news.test.ts`.
+- Widget: the `*Widget.tsx` and `*Widget.css` files in the folder go with it. In `shared/widgets.ts` remove the id from `WIDGET_IDS` and its entry in `WIDGETS`, and in `renderer/widget/registry.ts` remove its line. Then fix the tests that name the widgets (`tests/widgetRegistry.test.ts` follows `WIDGET_IDS`; check `tests/widgets.test.ts`, `tests/main/widgetsModel.test.ts`, `tests/widgetsSectionModel.test.ts`, `tests/ipcAudience.test.ts`) and the widget list in `e2e/widgets.spec.ts`.
 - `electron/store/dataTransfer.ts`: remove the `clearNewsCache` import and its call in the reset.
 - The allowlisted host: `NET_HOSTS` in `electron/features/netCore.ts` is `hacker-news.firebaseio.com`. Keep `net.ts`/`netCore.ts` and `tests/main/net.test.ts` if you will call any API from your own app (change the host list); otherwise delete them. `openExternalHttps` in `electron/features/links.ts` is used only by News; keep or delete.
 - The packaged page's CSP already forbids network access (`connect-src 'none'`), so no CSP change is needed.
@@ -80,5 +86,6 @@ The main-process files are only needed by the demo named. "Index lines" means th
 - [ ] `pnpm typecheck && pnpm test` exit 0
 - [ ] `pnpm dev`: home menu shows the remaining sheets with correct numbers; palette and `?` help list no removed command
 - [ ] Settings > Data > Reset all data still works
+- [ ] Settings > Widgets lists only the remaining widgets, and a widget that was on and is now removed does not leave a stale entry that breaks `widgets.json` (unknown ids are dropped when the file is read)
 - [ ] search the repository for the demo's name (`grep -ri "<name>" electron shared renderer tests e2e scripts website/src/config`) and for leftover imports
 - [ ] `pnpm test:e2e` exit 0 (`DEMOS` in `e2e/app.ts` and the home-count checks must match the remaining sheets)

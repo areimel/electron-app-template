@@ -9,16 +9,19 @@ import { APP_SCHEME_ENTRY, applyDevCsp, registerAppProtocol } from "./features/a
 import { registerMediaProtocol, MEDIA_SCHEME_ENTRY, clearServed } from "./features/media";
 import { shutdownTimer } from "./features/timer";
 import { setPreventSleep } from "./features/powerSave";
-import { createTray, hasTray } from "./features/tray";
+import { createTray, hasTray, refreshTray, setTrayWidgets } from "./features/tray";
+import { closeAllWidgets, hasOpenWidgets, initWidgets, onWidgetsChanged, stripWidgetMenus, toggleWidgetsHidden, widgetsHidden } from "./features/widgets";
 import { registerIpc } from "./ipc/index";
-import { buildMenu } from "./menu";
+import { buildMenu, onMenuRebuilt } from "./menu";
 import { getBackend } from "./store/backend";
 import { readLaunchOptions } from "./store/launchOptions";
 import { X11_RELAUNCH_EXIT, needsX11Relaunch } from "./store/launchOptionsShape";
 import { applySettingsToNative } from "./store/settings";
-import { createWindow, getWindow, handleBeforeQuit, lockDownContents, lockDownSession, showWindow } from "./window";
+import { createWindow, getWindow, handleBeforeQuit, lockDownContents, lockDownSession, setWindowOpener, showWindow } from "./window";
 
+/** The real shutdown path: after the close guard let the quit through (not from a before-quit that can still be cancelled). */
 function shutdown(): void {
+  closeAllWidgets();   // their open flags stay: they return at the next start
   setPreventSleep(false);
   clearServed();
   shutdownTimer();
@@ -32,6 +35,7 @@ function closeStore(): void {
 function openMainWindow(): void {
   createWindow({ canHideToTray: hasTray, onClosed: markRendererGone });
 }
+setWindowOpener(openMainWindow);   // showWindow() reopens the main window when widgets kept the app alive
 
 /** A command line (first launch or a second instance): a deep link and/or a text file to open. */
 function routeArgv(argv: readonly string[], cwd: string): void {
@@ -68,6 +72,7 @@ if (relaunchX11) {
   app.on("before-quit", (e) => { handleBeforeQuit(e); if (!e.defaultPrevented) shutdown(); });
   app.on("will-quit", closeStore);
   // The app stays alive without a window on macOS only. With close-to-tray the window is hidden, not closed.
+  // An open widget is a window too: the app lives on with only widgets, and quits when the last one closes.
   app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
   for (const sig of ["SIGINT", "SIGTERM"] as const) {
     process.on(sig, () => { shutdown(); closeStore(); app.exit(0); });
@@ -95,7 +100,11 @@ if (relaunchX11) {
     const win = getWindow();
     if (win) setupDevCapture(win);
     createTray();
+    onMenuRebuilt(stripWidgetMenus);
     buildMenu();
+    initWidgets();
+    setTrayWidgets({ visible: hasOpenWidgets, hidden: widgetsHidden, toggle: toggleWidgetsHidden });
+    onWidgetsChanged(refreshTray);
     const { file } = argvTargets(process.argv, process.cwd());
     if (file) queueLaunchFile(file);
   });

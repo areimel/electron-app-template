@@ -62,3 +62,26 @@ describe("remainingMs and formatClock", () => {
     expect(formatClock(3_900_000)).toBe("1:05:00");
   });
 });
+
+import { chosenMinutes, elapsedFraction, PRESET_MINUTES } from "../../renderer/apps/timer/timerModel";
+
+describe("timer view model", () => {
+  it("chosenMinutes rounds and clamps typed text", () => {
+    expect(chosenMinutes("25")).toBe(25);
+    expect(chosenMinutes("")).toBe(1);
+    expect(chosenMinutes("999")).toBe(180);
+    expect(chosenMinutes("2.6")).toBe(3);
+    expect(chosenMinutes("abc")).toBe(1);
+  });
+
+  it("elapsedFraction stays within 0..1", () => {
+    expect(elapsedFraction(0, 0)).toBe(0);
+    expect(elapsedFraction(100, 25)).toBe(0.75);
+    expect(elapsedFraction(100, 200)).toBe(0);
+    expect(elapsedFraction(100, -5)).toBe(1);
+  });
+
+  it("keeps the sheet's preset order", () => {
+    expect([...PRESET_MINUTES]).toEqual([25, 5, 15]);
+  });
+});

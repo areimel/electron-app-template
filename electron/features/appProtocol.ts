@@ -8,6 +8,12 @@ export const APP_SCHEME_ENTRY: Electron.CustomScheme = { scheme: appScheme, priv
 
 export const appUrl = (path = "index.html"): string => `${APP_ORIGIN}/${path}`;
 
+/** A page of the renderer (index.html, widget.html): from the Vite dev server in dev, else from the app scheme. */
+export function pageUrl(page: string): string {
+  const dev = process.env.VITE_DEV_SERVER_URL;
+  return dev ? new URL(page, dev).toString() : appUrl(page);
+}
+
 /** After app ready: answers app-template-app://renderer/... from dist-renderer, confined to that folder. */
 export function registerAppProtocol(): void {
   const dir = join(__dirname, "../dist-renderer");

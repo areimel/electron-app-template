@@ -1,7 +1,7 @@
 import { BrowserWindow, app, nativeTheme, screen, session } from "electron";
 import { join } from "node:path";
 import { brand } from "../shared/brand";
-import { windowBackground } from "../shared/settings";
+import { windowBackground, type Settings } from "../shared/settings";
 import { resolveVariant } from "../shared/theme";
 import { appUrl } from "./features/appProtocol";
 import { displayServer } from "./features/displayServerCore";
@@ -20,6 +20,7 @@ let guardConfirmed = false;           // the renderer confirmed the close
 let quitting = false;                 // the app is going down; let close through
 let quitAfterConfirm = false;         // a guarded quit is waiting for the renderer's answer
 let rendererStuck = false;            // the page is hung: it cannot answer, so it cannot hold the window open
+let opener: (() => void) | null = null;   // set by main.ts: opens the main window again after it was closed
 
 export function getWindow(): BrowserWindow | null {
   return win && !win.isDestroyed() ? win : null;
@@ -41,10 +42,16 @@ export function windowFrameState(): WindowFrameState {
   return { maximized: w.isMaximized(), fullscreen: w.isFullScreen(), focused: w.isFocused(), canKeepOnTop: canPin };
 }
 
-/** Brings the window back from hidden, minimised or behind others. */
+/** How showWindow() opens a new main window (main.ts passes its openMainWindow; window.ts does not import main). */
+export function setWindowOpener(open: () => void): void {
+  opener = open;
+}
+
+/** Brings the window back from hidden, minimised or behind others; opens it again when it was closed (widgets kept the app alive). */
 export function showWindow(): void {
   const w = getWindow();
-  if (!w) return;
+  // A new window shows itself on ready-to-show. Before app ready (a deep link in the launch argv) startup opens it.
+  if (!w) { if (!quitting && app.isReady()) opener?.(); return; }
   if (w.isMinimized()) w.restore();
   if (!w.isVisible()) w.show();
   w.focus();
@@ -60,10 +67,35 @@ function boundsOverride(): WindowState["bounds"] | undefined {
   return n.length === 4 ? { x: n[0], y: n[1], width: n[2], height: n[3] } : undefined;
 }
 
+/** The ground colour for the current settings and OS mode. */
+export function currentBackground(): string {
+  return windowBackground(getSettings(), nativeTheme.shouldUseDarkColors);
+}
+
+/** The webPreferences every app window uses (main and widgets): sandboxed, isolated, the theme variant for the first paint. */
+export function appWebPreferences(extraArgs: string[] = []): Electron.WebPreferences {
+  const variant = resolveVariant(getSettings(), nativeTheme.shouldUseDarkColors);
+  return {
+    preload: join(__dirname, "preload.js"),
+    contextIsolation: true, nodeIntegration: false, sandbox: true,
+    additionalArguments: [`--app-theme=${variant.theme}:${variant.mode}:${variant.contrast}`, ...extraArgs],
+  };
+}
+
+/**
+ * Keeps a window's ground colour in step with the theme (settings and the OS mode) so resizes and reloads never flash
+ * the wrong one. `onSettings` runs after the repaint for window-specific settings. Stops when the window closes.
+ */
+export function followTheme(w: BrowserWindow, onSettings?: (s: Settings) => void): void {
+  const paint = (): void => { if (!w.isDestroyed()) w.setBackgroundColor(currentBackground()); };
+  const offSettings = onSettingsChanged((s) => { nativeTheme.themeSource = s.mode; paint(); onSettings?.(s); });
+  nativeTheme.on("updated", paint);
+  w.once("closed", () => { offSettings(); nativeTheme.removeListener("updated", paint); });
+}
+
 export function createWindow(opts: { canHideToTray: () => boolean; onClosed?: () => void }): BrowserWindow {
   const settings = getSettings();
   nativeTheme.themeSource = settings.mode;
-  const variant = resolveVariant(settings, nativeTheme.shouldUseDarkColors);
   dropGuard(); rendererStuck = false;
 
   const override = boundsOverride();
@@ -81,12 +113,8 @@ export function createWindow(opts: { canHideToTray: () => boolean; onClosed?: ()
       ? { titleBarStyle: "hidden" as const, trafficLightPosition: { x: 14, y: 12 } }
       : { frame: false }),
     show: false,                                   // shown on ready-to-show: no white flash
-    backgroundColor: windowBackground(settings, nativeTheme.shouldUseDarkColors),
-    webPreferences: {
-      preload: join(__dirname, "preload.js"),
-      contextIsolation: true, nodeIntegration: false, sandbox: true,
-      additionalArguments: [`--app-theme=${variant.theme}:${variant.mode}:${variant.contrast}`],
-    },
+    backgroundColor: currentBackground(),
+    webPreferences: appWebPreferences(),
   });
   win = w;
   // Hidden, not removed: the menu's accelerators keep working. Never removeMenu().
@@ -107,14 +135,8 @@ export function createWindow(opts: { canHideToTray: () => boolean; onClosed?: ()
   // A new page (reload, recovery after a crash) starts without unsaved work.
   w.webContents.on("did-start-navigation", (e) => { if (e.isMainFrame && !e.isSameDocument) { dropGuard(); rendererStuck = false; } });
 
-  // Keeps the ground colour in step with the theme so resizes and reloads never flash the wrong one.
-  const paint = (): void => { if (!w.isDestroyed()) w.setBackgroundColor(windowBackground(getSettings(), nativeTheme.shouldUseDarkColors)); };
   w.setAlwaysOnTop(settings.keepOnTop);
-  const offSettings = onSettingsChanged((s) => {
-    nativeTheme.themeSource = s.mode; paint();
-    if (!w.isDestroyed() && w.isAlwaysOnTop() !== s.keepOnTop) w.setAlwaysOnTop(s.keepOnTop);
-  });
-  nativeTheme.on("updated", paint);
+  followTheme(w, (s) => { if (!w.isDestroyed() && w.isAlwaysOnTop() !== s.keepOnTop) w.setAlwaysOnTop(s.keepOnTop); });
 
   w.on("close", (e) => {
     if (quitting) return;
@@ -126,8 +148,6 @@ export function createWindow(opts: { canHideToTray: () => boolean; onClosed?: ()
     }
   });
   w.on("closed", () => {
-    offSettings();
-    nativeTheme.removeListener("updated", paint);
     if (win === w) win = null;
     opts.onClosed?.();
   });

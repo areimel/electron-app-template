@@ -7,8 +7,8 @@ export interface SystemSample { at: number; cpuPercent: number; memUsedBytes: nu
   appMemBytes: number; uptimeSec: number; loadAvg: [number, number, number] }
 
 export const systemIpc = {
-  "system:info": invoke<[], SystemInfo>(),
-  "system:subscribe": invoke<[], SystemSample>(),        // answers with a first sample, then 1 s system:sample pushes
-  "system:unsubscribe": invoke<[], void>(),
-  "system:sample": event<SystemSample>(),
+  "system:info": invoke<[], SystemInfo>({ widget: true }),
+  "system:subscribe": invoke<[], SystemSample>({ widget: true }),        // answers with a first sample, then 1 s system:sample pushes
+  "system:unsubscribe": invoke<[], void>({ widget: true }),
+  "system:sample": event<SystemSample>({ widget: true }),
 } as const;

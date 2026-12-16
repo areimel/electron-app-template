@@ -38,3 +38,11 @@ export function roundLoad(load: readonly number[]): [number, number, number] {
   const r = (n: number | undefined): number => Math.round((n ?? 0) * 100) / 100;
   return [r(load[0]), r(load[1]), r(load[2])];
 }
+
+/** What sampling needs to know about one subscriber's window. */
+export interface SubscriberView { alive: boolean; visible: boolean; minimized: boolean }
+
+/** Sampling runs while at least one subscriber is on screen: its window exists, is shown and is not minimised. */
+export function shouldSample(views: readonly SubscriberView[]): boolean {
+  return views.some((v) => v.alive && v.visible && !v.minimized);
+}

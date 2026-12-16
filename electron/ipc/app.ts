@@ -13,10 +13,12 @@ import { handle } from "./handle";
 import { v } from "./validate";
 
 const LOG_PER_MINUTE = 20;
-const logTimes: number[] = [];
+const logTimesBy = new Map<string, number[]>();
 
-/** Sliding one-minute limit so a looping renderer cannot fill the disk. */
-function logAllowed(now: number): boolean {
+/** Sliding one-minute limit per caller (the main page, each widget) so a looping page cannot fill the disk or starve another's lines. */
+function logAllowed(who: string, now: number): boolean {
+  const logTimes = logTimesBy.get(who) ?? [];
+  logTimesBy.set(who, logTimes);
   while (logTimes.length && now - logTimes[0] > 60_000) logTimes.shift();
   if (logTimes.length >= LOG_PER_MINUTE) return false;
   logTimes.push(now);
@@ -50,8 +52,9 @@ export function register(): void {
   handle("window:toggle-fullscreen", v.none, () => { toggleFullscreen(); });
   handle("window:run", v.args(v.oneOf(MENU_ACTIONS)), (a) => { runAction(a, targetFor(getWindow()), app.isPackaged); });
   handle("window:get-state", v.none, () => windowFrameState());
-  handle("log:write", v.args(v.oneOf(["info", "warn", "error"] as const), v.line({ max: 2000 })), (level, message) => {
-    if (logAllowed(Date.now())) log[level]("renderer", message);
+  handle("log:write", v.args(v.oneOf(["info", "warn", "error"] as const), v.line({ max: 2000 })), (level, message, ctx) => {
+    const who = ctx.caller.kind === "widget" ? `renderer:${ctx.caller.id}` : "renderer";
+    if (logAllowed(who, Date.now())) log[level](who, message);
   });
   handle("app:get-launch-options", v.none, () => ({ ...readLaunchOptions(), displayServer: currentDisplayServer() }));
   handle("app:set-launch-options", v.args(v.object({ linuxX11: v.bool })), (o) => { writeLaunchOptions(o); });

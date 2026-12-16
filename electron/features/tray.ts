@@ -9,6 +9,10 @@ import { log } from "./logger";
 let tray: Tray | null = null;
 let status: string | null = null;
 
+/** What the tray needs from the widgets, set by main.ts so this file never imports features/widgets.ts. */
+export interface TrayWidgets { visible(): boolean; hidden(): boolean; toggle(): void }
+let widgets: TrayWidgets | null = null;
+
 const alive = (): Tray | null => (tray && !tray.isDestroyed() ? tray : null);
 
 function render(): void {
@@ -19,6 +23,7 @@ function render(): void {
   t.setContextMenu(Menu.buildFromTemplate([
     { label: `Show ${brand.name}`, click: () => showWindow() },
     ...(status ? [{ label: status, enabled: false }] : []),
+    ...(widgets?.visible() ? [{ label: widgets.hidden() ? "Show widgets" : "Hide widgets", click: () => { widgets?.toggle(); render(); } }] : []),
     { type: "separator" },
     { label: "Quit", click: () => app.quit() },
   ]));
@@ -42,6 +47,17 @@ export function createTray(): void {
 export function setTrayStatus(text: string | null): void {
   if (text === status) return;
   status = text;
+  render();
+}
+
+/** Gives the tray its "Hide widgets" / "Show widgets" row. Call refreshTray when the widgets change. */
+export function setTrayWidgets(w: TrayWidgets): void {
+  widgets = w;
+  render();
+}
+
+/** Rebuilds the menu, so the widgets row follows the widgets. */
+export function refreshTray(): void {
   render();
 }
 
