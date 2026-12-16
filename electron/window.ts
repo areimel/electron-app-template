@@ -4,6 +4,7 @@ import { brand } from "../shared/brand";
 import { windowBackground } from "../shared/settings";
 import { resolveVariant } from "../shared/theme";
 import { appUrl } from "./features/appProtocol";
+import type { WindowFrameState } from "../shared/ipc/app";
 import { emit } from "./ipc/handle";
 import { log } from "./features/logger";
 import { getSettings, onSettingsChanged } from "./store/settings";
@@ -21,6 +22,12 @@ let rendererStuck = false;            // the page is hung: it cannot answer, so 
 
 export function getWindow(): BrowserWindow | null {
   return win && !win.isDestroyed() ? win : null;
+}
+
+export function windowFrameState(): WindowFrameState {
+  const w = getWindow();
+  if (!w) return { maximized: false, fullscreen: false, focused: false };
+  return { maximized: w.isMaximized(), fullscreen: w.isFullScreen(), focused: w.isFocused() };
 }
 
 /** Brings the window back from hidden, minimised or behind others. */
@@ -58,6 +65,10 @@ export function createWindow(opts: { canHideToTray: () => boolean; onClosed?: ()
     ...(placed ? { x: b.x, y: b.y } : {}),
     minWidth: MIN.width, minHeight: MIN.height,
     title: brand.name,
+    // The page draws its own title bar: no OS frame off Mac; on Mac the traffic lights stay, inset into the page.
+    ...(process.platform === "darwin"
+      ? { titleBarStyle: "hidden" as const, trafficLightPosition: { x: 14, y: 12 } }
+      : { frame: false }),
     show: false,                                   // shown on ready-to-show: no white flash
     backgroundColor: windowBackground(settings, nativeTheme.shouldUseDarkColors),
     webPreferences: {
@@ -67,6 +78,11 @@ export function createWindow(opts: { canHideToTray: () => boolean; onClosed?: ()
     },
   });
   win = w;
+  // Hidden, not removed: the menu's accelerators keep working. Never removeMenu().
+  if (process.platform !== "darwin") w.setMenuBarVisibility(false);
+  for (const ev of ["maximize", "unmaximize", "enter-full-screen", "leave-full-screen", "focus", "blur"] as const) {
+    w.on(ev as "focus", () => emit("window:state-changed", windowFrameState()));
+  }
   if (state.maximized && !override) w.maximize();
   if (!override) trackWindowState(w);
 

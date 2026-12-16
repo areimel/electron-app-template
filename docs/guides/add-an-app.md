@@ -56,6 +56,6 @@ The id must match `^[a-z][a-z0-9-]{0,31}$`. It is also the prefix of the app's c
 
 - [ ] `pnpm typecheck && pnpm test` exit 0
 - [ ] `pnpm dev`: the sheet appears on the home menu and in the rail, opens from the palette (`Ctrl/Cmd+K`) and from `Ctrl/Cmd+<number>`
-- [ ] shortcuts and menu items appear under the app's group in the `?` help and the native menu
+- [ ] shortcuts and menu items appear under the app's group in the `?` help and the menus
 - [ ] empty, loading and error states are drawn (copy says what happened and what to do)
 - [ ] works in every theme, soft and hard, light and dark (Settings > Appearance; the styleguide's Palettes sheet shows each one). `pnpm theme:check` passes if you touched theme tokens.

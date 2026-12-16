@@ -40,6 +40,12 @@ const PATHS = {
   warning: "M12 3L2.5 20h19z M12 10v5 M12 17.5h.01",
   info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v6 M12 7.5h.01",
 
+  // Window frame and menus
+  more: "M4.5 11h2v2h-2z M11 11h2v2h-2z M17.5 11h2v2h-2z",
+  minimize: "M6 12h12",
+  maximize: "M6 6h12v12H6z",
+  restore: "M6 9h9v9H6z M9 9V6h9v9h-3",
+
   // Player
   play: "M7 4.5v15l12-7.5z",
   pause: "M6 5h4v14H6z M14 5h4v14h-4z",

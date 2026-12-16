@@ -36,6 +36,7 @@ export function AppShell() {
   const [titleInfo, setTitleInfo] = useState<TitleInfo | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [mode] = useSetting("mode");
 
   const appIndex = route.view === "app" ? APPS.findIndex((a) => a.id === route.appId) : -1;
@@ -43,10 +44,11 @@ export function AppShell() {
   const commands = useMemo(() => activeCommands(app, APPS), [app]);
   const togglePalette = useCallback(() => setPaletteOpen((v) => !v), []);
   const toggleHelp = useCallback(() => setHelpOpen((v) => !v), []);
+  const openMenu = useCallback(() => setMenuOpen(true), []);
+  const commandsEnabled = !paletteOpen && !helpOpen && !confirm.open;
 
   useShellCommands({
-    registry, commands, activeApp: app, navigate, togglePalette, toggleHelp,
-    commandsEnabled: !paletteOpen && !helpOpen && !confirm.open,
+    registry, commands, activeApp: app, navigate, togglePalette, toggleHelp, openMenu, commandsEnabled,
   });
   useShellEvents({ navigate, confirm: confirm.confirm, guardMessage });
 
@@ -81,6 +83,7 @@ export function AppShell() {
         <TitleBar
           name={name} mode={mode} hintOf={hintOf} paletteKey={keyFor(commands, "shell.palette")} onPalette={togglePalette}
           onSettings={() => navigate({ type: "settings" })}
+          app={app} registry={registry} commandsEnabled={commandsEnabled} menuOpen={menuOpen} onMenuOpenChange={setMenuOpen}
         />
         {route.view !== "home" && <Rail apps={APPS} route={route} hintOf={hintOf} navigate={navigate} />}
         <main className="shell-content" id="content">{content}</main>

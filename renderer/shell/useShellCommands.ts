@@ -18,6 +18,7 @@ interface Options {
   navigate(action: RouterAction): void;
   togglePalette(): void;
   toggleHelp(): void;
+  openMenu(): void;
   /** False while a dialog owns the keyboard: neither keys nor menu accelerators run commands then. */
   commandsEnabled: boolean;
 }
@@ -27,7 +28,7 @@ interface Options {
  * (`menu:command`), and the palette (which calls `registry.run`). Also tells the native menu which app is active.
  */
 export function useShellCommands(o: Options): void {
-  const { registry, commands, activeApp, navigate, togglePalette, toggleHelp } = o;
+  const { registry, commands, activeApp, navigate, togglePalette, toggleHelp, openMenu } = o;
   const [mode, setMode] = useSetting("mode");
 
   useEffect(() => {
@@ -36,12 +37,13 @@ export function useShellCommands(o: Options): void {
       "shell.home": () => navigate({ type: "home" }),
       "shell.palette": togglePalette,
       "shell.shortcuts": toggleHelp,
+      "shell.menu": openMenu,
       "shell.cycleMode": () => setMode(nextMode(mode)),
       "shell.fullscreen": () => fire(() => window.app.invoke("window:toggle-fullscreen"), "Toggling fullscreen"),
     };
     for (const a of APPS) handlers[`go.${a.id}`] = () => navigate({ type: "open", appId: a.id });
     return registry.register(handlers);
-  }, [registry, navigate, togglePalette, toggleHelp, mode, setMode]);
+  }, [registry, navigate, togglePalette, toggleHelp, openMenu, mode, setMode]);
 
   useShortcuts(commands, registry.table, o.commandsEnabled);
 
