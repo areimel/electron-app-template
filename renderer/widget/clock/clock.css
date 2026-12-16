@@ -1,0 +1,10 @@
+/* Clock: one large numeral, the date quiet under it. The numeral scales with the plate's width. */
+.widget-body:has(.clock-face) { container-type: inline-size; }
+.clock-face { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); min-width: 0; }
+.clock-time { display: flex; align-items: baseline; gap: var(--sp-2); }
+.clock-digits {
+  font-family: var(--font-display); font-weight: var(--fw-medium); font-variant-numeric: tabular-nums;
+  font-size: clamp(var(--fs-3xl), 30cqw, 96px); line-height: 1; letter-spacing: 0;
+}
+.clock-period { color: var(--text-muted); }
+.clock-date { color: var(--text-muted); font-size: var(--fs-sm); white-space: nowrap; }

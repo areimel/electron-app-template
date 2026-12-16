@@ -1,0 +1,25 @@
+/* The widget page: a frameless window that is one plate. Tokens only; classes start widget-. */
+html[data-widget], html[data-widget] body, html[data-widget] #root { height: 100%; overflow: hidden; }
+html[data-widget] body { user-select: none; cursor: default; }
+
+.widget-plate {
+  display: flex; flex-direction: column; height: 100%; min-width: 0;
+  background: var(--surface); color: var(--text);
+  border: var(--line-w) solid var(--line);
+  -webkit-app-region: drag;
+}
+.widget-plate.is-locked { -webkit-app-region: no-drag; }
+/* Anything the pointer has to reach is no-drag, or the window would swallow the click. */
+.widget-plate :is(button, a, input, textarea, select, label, [role="button"]), .widget-no-drag { -webkit-app-region: no-drag; }
+
+.widget-strip {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2);
+  height: 28px; padding: 0 var(--sp-1) 0 var(--sp-3);
+}
+.widget-name { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.widget-strip .widget-more { width: 24px; height: 24px; color: var(--text-muted); }
+.widget-strip .widget-more:hover:not(:disabled) { color: var(--text); }
+
+.widget-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 var(--sp-3) var(--sp-3); overflow: hidden; }
+.widget-footer { flex: none; padding: var(--sp-2) var(--sp-3); border-top: var(--line-w) solid var(--line); color: var(--text-muted); font-size: var(--fs-xs); }
+.widget-note { margin: auto; padding: var(--sp-3); text-align: center; color: var(--text-muted); font-size: var(--fs-sm); }
