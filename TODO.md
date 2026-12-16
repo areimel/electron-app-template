@@ -22,6 +22,11 @@ Things that still need a person. The code and the docs are finished; these are w
 ## Try by hand (never exercised by a person)
 
 - [ ] Tray icon and its menu; the Timer's tray status text
+- [ ] Widgets on GNOME under X11 (Settings > Behaviour > "Use X11"): a widget set to above stays above other windows; one set to below stays under them and takes clicks; all workspaces
+- [ ] Widgets: log out and back in (or reboot) with widgets open, and check they return; if the desktop closes windows one by one before the app quits, they may be marked closed
+- [ ] Widgets: drag by the plate, and the lock (Alt+drag may still move a locked widget on Linux); right-click on the plate opens the menu (the `…` button is the fallback)
+- [ ] Widgets: how opacity looks; the position comes back after a reboot; the tray's "Hide widgets" and "Show widgets" row
+- [ ] Widgets on native Wayland (no position restore, layer, all workspaces or opacity; Settings says why), and on macOS and Windows at all
 - [ ] Notifications: look, click-through, the Settings switch
 - [ ] Close to tray (Settings) and quitting with unsaved Editor changes
 - [ ] File dialogs: Editor open and save, Player open, data export and import
@@ -34,5 +39,5 @@ Things that still need a person. The code and the docs are finished; these are w
 
 ## Maybe later
 
-- Auto-update, multiple windows, translations, PostgreSQL, code signing: outlines in `docs/guides/not-built.md` and `docs/guides/choose-a-data-source.md`.
+- Auto-update, general multiple main windows (widget windows exist), translations, PostgreSQL, code signing: outlines in `docs/guides/not-built.md` and `docs/guides/choose-a-data-source.md`.
 - An apt repository or Flatpak, so installs and updates go through the system.

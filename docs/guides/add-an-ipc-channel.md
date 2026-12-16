@@ -4,7 +4,7 @@
 
 Flow: `shared/ipc/<part>.ts` (declaration) -> `electron/preload.ts` (the bridge, already generic) -> `electron/ipc/<part>.ts` (handler, validates every argument). The page calls `window.app.invoke("part:verb", ...args)`.
 
-Channel names are `<part>:<verb-kebab>`: letters only, hyphens between words (`news:list`, `timer:set-label`). The prefix must be the name of the part file (`tests/ipc.test.ts` checks this). Parts: `app` (also `menu:`, `window:`, `log:`, `links:`), `data`, `settings`, `editor`, `clipboard`, `timer`, `system`, `news`, `player`.
+Channel names are `<part>:<verb-kebab>`: letters only, hyphens between words (`news:list`, `timer:set-label`). The prefix must be the name of the part file (`tests/ipc.test.ts` checks this). Parts: `app` (also `menu:`, `window:`, `log:`, `links:`), `data`, `settings`, `editor`, `clipboard`, `timer`, `system`, `news`, `player`, `widgets`.
 
 There are three kinds:
 
@@ -24,6 +24,8 @@ There are three kinds:
    The second argument validates what the page sent. Use the checks in `electron/ipc/validate.ts`: `v.none`, `v.args(...)`, `v.string({max})`, `v.int(min,max)`, `v.bool`, `v.oneOf([...])`, `v.nullable`, `v.object({...})`, `v.recordId`, `v.collection`. Arguments beyond the checks you list are rejected, and each listed argument is checked, so list one check per declared argument.
 3. Call it: `await window.app.invoke("part:verb", 5)`. Arguments and the result are typed from step 1. Errors arrive as `Error(message)`; show `errorMessage(e)` in a toast.
 4. Push: declare `event<Payload>()`, call `emit("part:changed", payload)` from main code, and in the page `useAppEvent("part:changed", (p) => ...)`.
+5. Who may call it: by default only the main window. Pass `{ widget: true }` (`invoke<[], Result>({ widget: true })`, likewise `event` and `drop`) to let desktop widget windows use it too, or `{ widget: "only" }` for a channel only widgets may call (the main window is refused). A flagged `event` is pushed to the open widget windows by `emit`; `emitTo(contents, event, payload)` pushes to one window. Add the channel to the list in `tests/ipcAudience.test.ts`. See `add-a-widget.md`.
+6. Who called: every handler receives a `CallContext` (`{ caller, sender }`) as its last argument, after the validated ones. `caller` is `{ kind: "main" }` or `{ kind: "widget", id }`; `sender` is the calling `WebContents`. Most handlers ignore it. With `v.none` the context is the only argument: `handle("part:verb", v.none, (ctx) => ...)`.
 
 ## Add a new part
 
@@ -37,7 +39,7 @@ Do the steps above in a new `shared/ipc/habits.ts` (export `habitsIpc`) and `ele
 - Never accept a file path, a URL, a shell command or an executable name from the page. Take an id or a key and look the real value up in main (see how News takes a story id, or how `links:open` takes a key of `brand.links`).
 - Put the real work in a feature module under `electron/features/` with a pure part that does not import `electron` (like `netCore.ts`, `timerModel.ts`), and test the pure part in `tests/`.
 - Results must be plain data (they cross the boundary by structured clone). Do not return paths; return display text (see `displayFolder`) or opaque ids.
-- Only the main window's top frame may call a handler; `handle` enforces it.
+- Only the main window's top frame, or the top frame of a registered widget window on a channel flagged `widget`, may call a handler; `handle` enforces it. A new channel is main-window only until you flag it; flag one only if a widget needs it, and never one that takes a path, a URL or a command.
 - A request that a newer one replaces should throw `supersededError()` from `shared/superseded.ts`; callers ignore `isSuperseded(e)` silently. Re-check your counter after every `await`.
 - If the work can outlive the window (a dialog, a fetch), check `getWindow()` after it.
 
