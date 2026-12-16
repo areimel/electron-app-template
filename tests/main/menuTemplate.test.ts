@@ -73,8 +73,18 @@ describe("buildTemplate", () => {
 
   it("orders the menus and adds the app menu from the context", () => {
     const { tpl } = build(ctx);
-    expect(tpl.map((m) => m.label ?? m.role)).toEqual(["File", "editMenu", "View", "Go", "Notes", "windowMenu", "Help"]);
+    expect(tpl.map((m) => m.label ?? m.role)).toEqual(["File", "Edit", "View", "Go", "Notes", "Window", "Help"]);
     expect(build({ apps, app: null }).tpl.some((m) => m.label === "Notes")).toBe(false);
+  });
+  it("keeps the native roles for Edit and Window on macOS", () => {
+    const mac = build(ctx, { mac: true }).tpl;
+    expect(mac.map((m) => m.label ?? m.role)).toEqual(["appMenu", "File", "editMenu", "View", "Go", "Notes", "windowMenu", "Help"]);
+  });
+  it("maps edit actions to roles with their accelerators", () => {
+    expect(sub(build(ctx).tpl, "Edit").find((i) => i.role === "paste")).toMatchObject({ role: "paste", accelerator: "CmdOrCtrl+V" });
+  });
+  it("leaves toggleMaximize out of the native template", () => {
+    expect(sub(build(ctx).tpl, "Window").map((i) => i.role)).toEqual(["minimize", "close"]);
   });
   it("puts the macOS app menu first, and quit in File only off macOS", () => {
     const mac = build(ctx, { mac: true }).tpl;
