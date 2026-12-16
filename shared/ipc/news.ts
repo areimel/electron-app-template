@@ -1,4 +1,4 @@
-import { invoke } from "./define";
+import { event, invoke } from "./define";
 
 export type NewsFeed = "top" | "new" | "best";
 export interface NewsItem { id: number; title: string; host: string | null; score: number; by: string;
@@ -7,6 +7,7 @@ export interface NewsPage { feed: NewsFeed; items: NewsItem[]; fetchedAt: number
   offline: boolean }
 
 export const newsIpc = {
-  "news:list": invoke<[{ feed: NewsFeed; refresh: boolean }], NewsPage>(),
-  "news:open": invoke<[id: number, target: "article" | "comments"], void>(),
+  "news:list": invoke<[{ feed: NewsFeed; refresh: boolean }], NewsPage>({ widget: true }),
+  "news:open": invoke<[id: number, target: "article" | "comments"], void>({ widget: true }),
+  "news:changed": event<NewsFeed>({ widget: true }),
 } as const;

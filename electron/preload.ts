@@ -45,6 +45,7 @@ const bridge: AppBridge = {
     ipcRenderer.on(event, handler);
     return () => { ipcRenderer.removeListener(event, handler); };
   },
+  widget: null,   // filled in by the widgets main-process work
   platform: process.platform as AppBridge["platform"],
   initialTheme: initialTheme(),
 };
