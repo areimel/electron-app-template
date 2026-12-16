@@ -10,6 +10,17 @@ for (const backend of ["json", "sqlite"] as Backend[]) {
       for (const name of ["Minimize", "Maximize", "Close"]) await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
     });
 
+    test("the pin keeps the window on top (X11 display)", async ({ launch }) => {
+      const { app, page } = await launch();
+      const pin = page.getByRole("button", { name: "Keep on top", exact: true });
+      await expect(pin).toHaveAttribute("aria-pressed", "false");
+      await pin.click();
+      await expect(pin).toHaveAttribute("aria-pressed", "true");
+      await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.isAlwaysOnTop())).toBe(true);
+      await pin.click();
+      await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.isAlwaysOnTop())).toBe(false);
+    });
+
     test("the ... menu navigates", async ({ launch }) => {
       const { page } = await launch();
       await page.getByRole("button", { name: "Menu", exact: true }).click();
