@@ -1,6 +1,5 @@
 // One widget's BrowserWindow: creation and applying its state. The registry is in widgets.ts.
 import { BrowserWindow, screen } from "electron";
-import { brand } from "../../shared/brand";
 import { WIDGETS, effectiveState, type WidgetCapabilities, type WidgetId, type WidgetState } from "../../shared/widgets";
 import { fitPosition } from "../store/windowStateShape";
 import { trackBounds } from "../store/windowState";
@@ -48,7 +47,7 @@ export function createWidgetWindow(id: WidgetId, state: WidgetState, c: WidgetCa
     ...size,
     ...(pos ?? {}),
     ...(eff.layer === "bottom" ? { type: "desktop" } : {}),   // below other windows; can only be set at creation
-    title: `${spec.name} - ${brand.name}`,
+    title: spec.name,
     frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false,
     skipTaskbar: true,
     show: false,                                   // shown on ready-to-show, without focus
@@ -59,6 +58,7 @@ export function createWidgetWindow(id: WidgetId, state: WidgetState, c: WidgetCa
   if (process.platform !== "darwin") w.setMenu(null);
   applyWidgetState(w, eff, c);
   followTheme(w);
+  w.on("page-title-updated", (e) => e.preventDefault());   // the page's <title> is the brand name
 
   w.once("ready-to-show", () => { if (!w.isDestroyed()) w.showInactive(); });
   w.webContents.once("did-fail-load", (_e, code, desc) => {

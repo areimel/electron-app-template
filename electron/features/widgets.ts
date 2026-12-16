@@ -35,8 +35,15 @@ function save(): void {
   saveWidgetsFile(data());
 }
 
-/** After every change: the snapshot to the main window, each widget's own state to that widget. */
+const listeners: (() => void)[] = [];
+/** Main-side listeners (the tray row), called after every change. */
+export function onWidgetsChanged(cb: () => void): void {
+  listeners.push(cb);
+}
+
+/** After every change: main-side listeners, the snapshot to the main window, each widget's own state to that widget. */
 function notify(ids: readonly WidgetId[] = WIDGET_IDS): void {
+  for (const cb of listeners) cb();
   emit("widgets:changed", widgetsSnapshot());
   for (const id of ids) {
     const w = windows.get(id);

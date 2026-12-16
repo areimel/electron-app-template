@@ -50,7 +50,8 @@ export function setWindowOpener(open: () => void): void {
 /** Brings the window back from hidden, minimised or behind others; opens it again when it was closed (widgets kept the app alive). */
 export function showWindow(): void {
   const w = getWindow();
-  if (!w) { if (!quitting) opener?.(); return; }   // a new window shows itself on ready-to-show
+  // A new window shows itself on ready-to-show. Before app ready (a deep link in the launch argv) startup opens it.
+  if (!w) { if (!quitting && app.isReady()) opener?.(); return; }
   if (w.isMinimized()) w.restore();
   if (!w.isVisible()) w.show();
   w.focus();

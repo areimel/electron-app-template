@@ -9,8 +9,8 @@ import { APP_SCHEME_ENTRY, applyDevCsp, registerAppProtocol } from "./features/a
 import { registerMediaProtocol, MEDIA_SCHEME_ENTRY, clearServed } from "./features/media";
 import { shutdownTimer } from "./features/timer";
 import { setPreventSleep } from "./features/powerSave";
-import { createTray, hasTray } from "./features/tray";
-import { closeAllWidgets, initWidgets } from "./features/widgets";
+import { createTray, hasTray, refreshTray, setTrayWidgets } from "./features/tray";
+import { closeAllWidgets, hasOpenWidgets, initWidgets, onWidgetsChanged, toggleWidgetsHidden, widgetsHidden } from "./features/widgets";
 import { registerIpc } from "./ipc/index";
 import { buildMenu } from "./menu";
 import { getBackend } from "./store/backend";
@@ -102,6 +102,8 @@ if (relaunchX11) {
     createTray();
     buildMenu();
     initWidgets();
+    setTrayWidgets({ visible: hasOpenWidgets, hidden: widgetsHidden, toggle: toggleWidgetsHidden });
+    onWidgetsChanged(refreshTray);
     const { file } = argvTargets(process.argv, process.cwd());
     if (file) queueLaunchFile(file);
   });

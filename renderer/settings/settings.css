@@ -56,3 +56,12 @@
 .about-facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--sp-1) var(--sp-4); font-size: var(--fs-md); }
 .about-facts dt { color: var(--text-muted); }
 .about-list { list-style: none; display: grid; gap: var(--sp-1); font-size: var(--fs-md); }
+
+/* Widgets: each widget's options sit under its switch, indented and ruled on the left. */
+.widgets-row { display: grid; gap: var(--sp-3); }
+.widgets-options { display: grid; gap: var(--sp-3); border-left: var(--line-w) solid var(--line); }
+.widgets-options .field-label { padding-left: var(--sp-4); font-size: var(--fs-sm); color: var(--text-muted); }
+.widgets-control[aria-disabled="true"] { opacity: 0.45; }
+.widgets-opacity { display: flex; align-items: center; gap: var(--sp-3); }
+.widgets-opacity .slider { width: 12rem; }
+.widgets-opacity-value { min-width: 3.5ch; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--text-muted); }
