@@ -5,7 +5,8 @@ import { event, invoke } from "./define";
 
 export interface AppInfo { version: string; platform: string; electron: string; chrome: string; node: string; isPackaged: boolean }
 export interface DeepLink { view: "home" | "settings" | "app"; appId?: string; recordId?: string }
-export interface WindowFrameState { maximized: boolean; fullscreen: boolean; focused: boolean }
+/** canKeepOnTop is false on Wayland, where an app cannot keep itself above other windows. */
+export interface WindowFrameState { maximized: boolean; fullscreen: boolean; focused: boolean; canKeepOnTop: boolean }
 // app-template://home | app-template://settings | app-template://open/<appId>[/<recordId>]
 // appId matches ^[a-z][a-z0-9-]{0,31}$, recordId isRecordId; the renderer checks appId against its registry.
 

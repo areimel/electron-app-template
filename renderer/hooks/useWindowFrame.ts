@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { WindowFrameState } from "../../shared/ipc/app";
 import { useAppEvent } from "./useAppEvent";
 
-const INITIAL: WindowFrameState = { maximized: false, fullscreen: false, focused: true };
+const INITIAL: WindowFrameState = { maximized: false, fullscreen: false, focused: true, canKeepOnTop: false };
 
 /** The window's maximized, fullscreen and focus state, for the custom title bar. */
 export function useWindowFrame(): WindowFrameState {

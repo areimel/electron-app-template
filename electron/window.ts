@@ -4,6 +4,7 @@ import { brand } from "../shared/brand";
 import { windowBackground } from "../shared/settings";
 import { resolveVariant } from "../shared/theme";
 import { appUrl } from "./features/appProtocol";
+import { displayServer } from "./features/displayServerCore";
 import type { WindowFrameState } from "../shared/ipc/app";
 import { emit } from "./ipc/handle";
 import { log } from "./features/logger";
@@ -24,10 +25,16 @@ export function getWindow(): BrowserWindow | null {
   return win && !win.isDestroyed() ? win : null;
 }
 
+/** False on Wayland: the compositor does not let an app keep itself on top (see launch options for X11). */
+export function canKeepOnTop(): boolean {
+  return displayServer({ platform: process.platform, env: process.env, ozone: app.commandLine.getSwitchValue("ozone-platform") }) !== "wayland";
+}
+
 export function windowFrameState(): WindowFrameState {
   const w = getWindow();
-  if (!w) return { maximized: false, fullscreen: false, focused: false };
-  return { maximized: w.isMaximized(), fullscreen: w.isFullScreen(), focused: w.isFocused() };
+  const canPin = canKeepOnTop();
+  if (!w) return { maximized: false, fullscreen: false, focused: false, canKeepOnTop: canPin };
+  return { maximized: w.isMaximized(), fullscreen: w.isFullScreen(), focused: w.isFocused(), canKeepOnTop: canPin };
 }
 
 /** Brings the window back from hidden, minimised or behind others. */
@@ -98,7 +105,11 @@ export function createWindow(opts: { canHideToTray: () => boolean; onClosed?: ()
 
   // Keeps the ground colour in step with the theme so resizes and reloads never flash the wrong one.
   const paint = (): void => { if (!w.isDestroyed()) w.setBackgroundColor(windowBackground(getSettings(), nativeTheme.shouldUseDarkColors)); };
-  const offSettings = onSettingsChanged((s) => { nativeTheme.themeSource = s.mode; paint(); });
+  w.setAlwaysOnTop(settings.keepOnTop);
+  const offSettings = onSettingsChanged((s) => {
+    nativeTheme.themeSource = s.mode; paint();
+    if (!w.isDestroyed() && w.isAlwaysOnTop() !== s.keepOnTop) w.setAlwaysOnTop(s.keepOnTop);
+  });
   nativeTheme.on("updated", paint);
 
   w.on("close", (e) => {
