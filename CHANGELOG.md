@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Custom window frame: off Mac the OS title bar is gone and the page draws its own, with minimize, maximize and close buttons and a `…` menu (File, Edit, View, Go, Window, Help; F10 opens it). The native menu is built from the same model and stays hidden, so its shortcuts still work
 - `pnpm dev` uses the next free port when 5173 is taken, so several projects can run at once
 - Saved data can live in one SQLite database instead of JSON files; the switch is one constant in the store config, and existing JSON data is imported on the first launch. JSON stays the default
 - Five themes: Gruvbox and Kojima are new. Each theme has a soft and a hard contrast, and its own choice for light and for dark

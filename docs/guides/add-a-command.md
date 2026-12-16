@@ -12,7 +12,7 @@ A command is declared once as a `CommandSpec`. From that one entry the app gener
 | `label` | Sentence case, at most 60 characters. Used in the menu, palette and help. |
 | `group` | Heading in the menu, palette and help. An app uses its own name. |
 | `keys` | Plain keys the page handles: `"n"`, `"Shift+E"`, `"?"`, `"Delete"`, `" "` (space). Ignored while a text field has focus and when Ctrl, Alt or Cmd is held; Space and Enter are also left to a focused button, link or similar control. |
-| `accelerator` | A chord the native menu handles: `"CmdOrCtrl+K"`, `"F11"`. The menu sends it to the page as `menu:command`. |
+| `accelerator` | A chord the native menu handles (hidden off Mac, but its accelerators still fire): `"CmdOrCtrl+K"`, `"F11"`. The menu sends it to the page as `menu:command`. |
 | `menu` / `palette` | Set `false` to leave it out of the menu or the palette. |
 
 Use `keys` for single-letter actions and `accelerator` for chords. A command that has only `keys` is still listed in the menu, as a display-only shortcut. A command that has only an `accelerator` runs only from the menu or the palette, not from a bare keypress.
@@ -32,7 +32,7 @@ Use `keys` for single-letter actions and `accelerator` for chords. A command tha
 
 1. Add it to `SHELL_COMMANDS` in `shared/commands.ts`, in one of the groups `File`, `View`, `Go`, `Help` (`SHELL_GROUPS`).
 2. Add its handler in `renderer/shell/useShellCommands.ts` (the `handlers` object).
-3. It appears in the native menu automatically (`electron/menuTemplate.ts` builds the File, View, Go and Help menus from the table).
+3. It appears in the menus automatically: `shared/menuModel.ts` builds the File, View, Go and Help groups from the table, and both the native menu (`electron/menuTemplate.ts`) and the in-app `…` menu (`renderer/shell/appMenuModel.ts`) draw from it.
 
 `go.<id>` commands (`Ctrl/Cmd+1..9`) come from the registry order; do not declare them by hand.
 
