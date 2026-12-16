@@ -43,6 +43,33 @@
 /* An invisible strip over the gap, so a pointer moving from the trigger to a hover-opened panel never leaves it. */
 .popover-panel::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: calc(var(--sp-1) + var(--line-w)); }
 
+/* Menu: an icon button that opens a list of actions, with cascading submenus. Opens over the title bar, so all of it is no-drag. */
+.menu { position: relative; display: inline-block; -webkit-app-region: no-drag; }
+.menu-trigger { -webkit-app-region: no-drag; }
+.menu-panel {
+  position: absolute; top: calc(100% + var(--sp-1)); right: 0; min-width: 14rem; box-sizing: border-box;
+  max-height: calc(100vh - var(--titlebar-h) - var(--sp-4)); overflow-y: auto;
+  padding: var(--sp-1); display: flex; flex-direction: column;
+  background: var(--surface-raised); border: var(--line-w) solid var(--line); border-radius: var(--r);
+  box-shadow: var(--shadow-float); z-index: var(--z-popover); -webkit-app-region: no-drag;
+}
+/* A flyout is fixed so the parent's scrolling and clipping cannot cut it; Menu.tsx sets its left and top. */
+.menu-panel.is-flyout { position: fixed; right: auto; }
+.menu-item-wrap { display: contents; }
+.menu-item {
+  display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r); font-size: var(--fs-md); cursor: pointer; white-space: nowrap; user-select: none;
+  -webkit-app-region: no-drag;
+}
+.menu-item:hover, .menu-item.is-open { background: var(--hover); }
+.menu-item:focus-visible { background: var(--hover); outline: var(--focus-w) solid var(--focus); outline-offset: -2px; }
+.menu-item.is-disabled { opacity: 0.45; cursor: default; }
+.menu-item.is-disabled:hover { background: none; }
+.menu-label { flex: 1 1 auto; }
+.menu-shortcut { margin-left: auto; padding-left: var(--sp-5); color: var(--text-muted); font-size: var(--fs-sm); }
+.menu-chevron { display: inline-flex; margin-left: auto; padding-left: var(--sp-4); color: var(--text-muted); }
+.menu-sep { height: var(--line-w); margin: var(--sp-1) 0; background: var(--line); flex: none; }
+
 /* Dialog */
 .dialog-backdrop {
   position: fixed; inset: 0; z-index: var(--z-dialog); display: grid; place-items: center; padding: var(--sp-4);
