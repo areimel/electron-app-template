@@ -13,6 +13,8 @@ import { createTray, hasTray } from "./features/tray";
 import { registerIpc } from "./ipc/index";
 import { buildMenu } from "./menu";
 import { getBackend } from "./store/backend";
+import { readLaunchOptions } from "./store/launchOptions";
+import { X11_RELAUNCH_EXIT, needsX11Relaunch } from "./store/launchOptionsShape";
 import { applySettingsToNative } from "./store/settings";
 import { createWindow, getWindow, handleBeforeQuit, lockDownContents, lockDownSession, showWindow } from "./window";
 
@@ -44,7 +46,16 @@ protocol.registerSchemesAsPrivileged([APP_SCHEME_ENTRY, MEDIA_SCHEME_ENTRY]); //
 process.on("uncaughtException", (e) => log.error("main", "Uncaught exception", e));
 process.on("unhandledRejection", (e) => log.error("main", "Unhandled rejection", e));
 
-if (!app.requestSingleInstanceLock()) {
+// Linux with "Use X11" on: start again with --ozone-platform=x11 on the real command line (see needsX11Relaunch).
+// Packaged, the app relaunches itself; in dev, scripts/dev.mjs restarts Electron when it sees X11_RELAUNCH_EXIT.
+const relaunchX11 = needsX11Relaunch({
+  platform: process.platform, linuxX11: readLaunchOptions().linuxX11, ozone: app.commandLine.getSwitchValue("ozone-platform"),
+});
+
+if (relaunchX11) {
+  if (app.isPackaged) app.relaunch({ args: [...process.argv.slice(1), "--ozone-platform=x11"] });
+  app.exit(app.isPackaged ? 0 : X11_RELAUNCH_EXIT);
+} else if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on("second-instance", (_e, argv, cwd) => {

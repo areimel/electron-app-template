@@ -5,6 +5,10 @@ import { event, invoke } from "./define";
 
 export interface AppInfo { version: string; platform: string; electron: string; chrome: string; node: string; isPackaged: boolean }
 export interface DeepLink { view: "home" | "settings" | "app"; appId?: string; recordId?: string }
+export type DisplayServer = "wayland" | "x11" | "other";
+/** launch-options.json: choices main needs before it starts (Linux: run under X11 instead of Wayland). */
+export interface LaunchOptions { linuxX11: boolean }
+export interface LaunchInfo extends LaunchOptions { displayServer: DisplayServer }
 /** canKeepOnTop is false on Wayland, where an app cannot keep itself above other windows. */
 export interface WindowFrameState { maximized: boolean; fullscreen: boolean; focused: boolean; canKeepOnTop: boolean }
 // app-template://home | app-template://settings | app-template://open/<appId>[/<recordId>]
@@ -25,4 +29,6 @@ export const appIpc = {
   "window:state-changed": event<WindowFrameState>(),
   "log:write": invoke<[level: "info" | "warn" | "error", message: string], void>(),  // max 2 000 chars, 20/min
   "links:open": invoke<[LinkKey], void>(),
+  "app:get-launch-options": invoke<[], LaunchInfo>(),
+  "app:set-launch-options": invoke<[LaunchOptions], void>(),   // applies on the next start
 } as const;

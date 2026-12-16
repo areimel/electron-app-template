@@ -40,6 +40,15 @@ vite.on("exit", (code) => {
 children.push(vite);
 children.push(run("node", ["scripts/build-electron.mjs", "--watch"]));
 await new Promise((r) => run("pnpm", ["exec", "wait-on", url, "dist-electron/main.js"]).on("exit", r));
-const app = run("pnpm", ["exec", "electron", ...sandboxArgs(), "."], { VITE_DEV_SERVER_URL: url });
-children.push(app);
-app.on("exit", () => { stop(); process.exit(0); });
+// Exit code 75 (X11_RELAUNCH_EXIT in electron/store/launchOptionsShape.ts): the app's "Use X11" setting is on, and
+// the flag only works on the real command line, so start Electron again with it.
+const X11_RELAUNCH_EXIT = 75;
+const startApp = (extra = []) => {
+  const app = run("pnpm", ["exec", "electron", ...sandboxArgs(), ...extra, "."], { VITE_DEV_SERVER_URL: url });
+  children.push(app);
+  app.on("exit", (code) => {
+    if (code === X11_RELAUNCH_EXIT && extra.length === 0) { console.log("[dev] restarting Electron under X11"); startApp(["--ozone-platform=x11"]); return; }
+    stop(); process.exit(0);
+  });
+};
+startApp();

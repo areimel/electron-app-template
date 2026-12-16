@@ -5,7 +5,7 @@ import { windowBackground } from "../shared/settings";
 import { resolveVariant } from "../shared/theme";
 import { appUrl } from "./features/appProtocol";
 import { displayServer } from "./features/displayServerCore";
-import type { WindowFrameState } from "../shared/ipc/app";
+import type { DisplayServer, WindowFrameState } from "../shared/ipc/app";
 import { emit } from "./ipc/handle";
 import { log } from "./features/logger";
 import { getSettings, onSettingsChanged } from "./store/settings";
@@ -27,7 +27,11 @@ export function getWindow(): BrowserWindow | null {
 
 /** False on Wayland: the compositor does not let an app keep itself on top (see launch options for X11). */
 export function canKeepOnTop(): boolean {
-  return displayServer({ platform: process.platform, env: process.env, ozone: app.commandLine.getSwitchValue("ozone-platform") }) !== "wayland";
+  return currentDisplayServer() !== "wayland";
+}
+
+export function currentDisplayServer(): DisplayServer {
+  return displayServer({ platform: process.platform, env: process.env, ozone: app.commandLine.getSwitchValue("ozone-platform") });
 }
 
 export function windowFrameState(): WindowFrameState {

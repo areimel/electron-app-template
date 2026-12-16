@@ -6,7 +6,8 @@ import { openLink } from "../features/links";
 import { log } from "../features/logger";
 import { setMenuContext } from "../menu";
 import { sanitizeMenuContext } from "../menuTemplate";
-import { confirmClose, getWindow, setCloseGuard, toggleFullscreen, windowFrameState } from "../window";
+import { readLaunchOptions, writeLaunchOptions } from "../store/launchOptions";
+import { confirmClose, currentDisplayServer, getWindow, setCloseGuard, toggleFullscreen, windowFrameState } from "../window";
 import { runAction, type ActionTarget } from "../windowActions";
 import { handle } from "./handle";
 import { v } from "./validate";
@@ -52,5 +53,7 @@ export function register(): void {
   handle("log:write", v.args(v.oneOf(["info", "warn", "error"] as const), v.line({ max: 2000 })), (level, message) => {
     if (logAllowed(Date.now())) log[level]("renderer", message);
   });
+  handle("app:get-launch-options", v.none, () => ({ ...readLaunchOptions(), displayServer: currentDisplayServer() }));
+  handle("app:set-launch-options", v.args(v.object({ linuxX11: v.bool })), (o) => { writeLaunchOptions(o); });
   handle("links:open", v.args(v.oneOf(Object.keys(brand.links) as LinkKey[])), (key) => { openLink(key); });
 }
