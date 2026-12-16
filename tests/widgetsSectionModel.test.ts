@@ -23,7 +23,7 @@ describe("widgetControls", () => {
   it("disables and flattens everything on Wayland", () => {
     const c = widgetControls({ ...defaultWidgetState(), layer: "top", locked: true, opacity: 0.5, allWorkspaces: true }, wayland);
     expect(c.layer).toMatchObject({ value: "normal", disabled: true });
-    expect(c.locked).toEqual({ value: true, disabled: true });
+    expect(c.locked).toEqual({ value: true, disabled: false });
     expect(c.opacity).toEqual({ value: 1, disabled: true, text: "100%" });
     expect(c.allWorkspaces).toEqual({ value: false, disabled: true });
   });

@@ -26,7 +26,8 @@ export function widgetControls(state: WidgetState, c: WidgetCapabilities): Widge
   const opacity = Math.max(MIN_OPACITY, eff.opacity);
   return {
     layer: { value: eff.layer, disabled: !c.layerTop && !c.layerBottom, options: layerOptions(c) },
-    locked: { value: state.locked, disabled: !c.position },
+    // Lock works everywhere: a locked plate is not a drag region, whatever the display server allows.
+    locked: { value: state.locked, disabled: false },
     opacity: { value: opacity, disabled: !c.opacity, text: opacityText(opacity) },
     // A bottom widget is always on all workspaces, so the switch shows on and cannot change.
     allWorkspaces: { value: eff.allWorkspaces, disabled: !c.allWorkspaces || eff.layer === "bottom" },

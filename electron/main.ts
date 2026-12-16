@@ -10,9 +10,9 @@ import { registerMediaProtocol, MEDIA_SCHEME_ENTRY, clearServed } from "./featur
 import { shutdownTimer } from "./features/timer";
 import { setPreventSleep } from "./features/powerSave";
 import { createTray, hasTray, refreshTray, setTrayWidgets } from "./features/tray";
-import { closeAllWidgets, hasOpenWidgets, initWidgets, onWidgetsChanged, toggleWidgetsHidden, widgetsHidden } from "./features/widgets";
+import { closeAllWidgets, hasOpenWidgets, initWidgets, onWidgetsChanged, stripWidgetMenus, toggleWidgetsHidden, widgetsHidden } from "./features/widgets";
 import { registerIpc } from "./ipc/index";
-import { buildMenu } from "./menu";
+import { buildMenu, onMenuRebuilt } from "./menu";
 import { getBackend } from "./store/backend";
 import { readLaunchOptions } from "./store/launchOptions";
 import { X11_RELAUNCH_EXIT, needsX11Relaunch } from "./store/launchOptionsShape";
@@ -100,6 +100,7 @@ if (relaunchX11) {
     const win = getWindow();
     if (win) setupDevCapture(win);
     createTray();
+    onMenuRebuilt(stripWidgetMenus);
     buildMenu();
     initWidgets();
     setTrayWidgets({ visible: hasOpenWidgets, hidden: widgetsHidden, toggle: toggleWidgetsHidden });

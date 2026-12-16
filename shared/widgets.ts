@@ -21,7 +21,7 @@ export const WIDGETS: Record<WidgetId, WidgetSpec> = {
   timer: { id: "timer", name: "Timer", width: 260, height: 180, appId: "timer", collections: [] },
   system: { id: "system", name: "System meters", width: 260, height: 180, appId: "system", collections: [] },
   tasks: { id: "tasks", name: "Tasks", width: 300, height: 280, appId: "tasks", collections: ["tasks"] },
-  news: { id: "news", name: "News headlines", width: 320, height: 300, appId: "news", collections: [] },
+  news: { id: "news", name: "News headlines", width: 320, height: 420, appId: "news", collections: [] },
 };
 
 export type WidgetLayer = "top" | "normal" | "bottom";

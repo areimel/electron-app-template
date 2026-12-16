@@ -73,6 +73,14 @@ function moved(w: BrowserWindow): void {
 /** A crashed page: the window goes, the widget stays marked open and returns at the next start. */
 function gone(w: BrowserWindow): void {
   quiet.add(w);
+  // The last window on screen: open the main window first, or the crash would quit the app (window-all-closed).
+  if (!getWindow() && live().length <= 1) showWindow();
+}
+
+/** Off Mac, Menu.setApplicationMenu puts the menu back on every window: take it off the widgets again. */
+export function stripWidgetMenus(): void {
+  if (process.platform === "darwin") return;
+  for (const [, w] of live()) w.setMenu(null);
 }
 
 /**
@@ -96,6 +104,7 @@ function closed(w: BrowserWindow): void {
 /** Closes a window without touching its open flag. */
 function closeQuietly(id: WidgetId): void {
   const w = windows.get(id);
+  if (w && !w.isDestroyed() && capabilities().position) moved(w);   // a drag still inside the save debounce
   windows.delete(id);
   if (w && !w.isDestroyed()) { quiet.add(w); w.close(); }
 }
