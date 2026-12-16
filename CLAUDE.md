@@ -264,9 +264,9 @@ Never exercised by a person (tests and capture runs cover the logic and the firs
 - Real file dialogs (open, save, export, import), drag-and-drop from a file manager, quitting with unsaved Editor changes.
 - Deep links and the `.md` file association on an installed `.deb` (the association ships commented out in `electron-builder.yml`).
 - The installed `.deb`, and the Windows and macOS builds at all (targets are configured only).
-- The custom frame on real window managers: dragging by the title bar, resizing from the edges, double-click to maximize, and X11 against Wayland. The nested display has no window manager, so only the buttons and the menu are covered by e2e. If an edge does not resize, resize handles have to be built.
+- The custom frame on real window managers: dragging by the title bar, double-click to maximize, and the X11 path. The nested display has no window manager, so only the buttons and the menu are covered by e2e. Resizing from the edges was checked by a person on Ubuntu GNOME (Wayland) and works without custom handles.
 - The Mac frame (hidden title bar, inset traffic lights) was never built or run on a Mac.
-- Edit > Paste (and the other Edit rows) from the in-app menu: it calls the focused page's own paste, which only a person has checked.
+- Edit > Paste (and the other Edit rows) from the in-app menu: it calls the focused page's own paste; not yet checked by a person.
 - Menu accelerators in e2e: Playwright's key events do not reach Electron's native menu accelerators, so `Ctrl+K opens the palette with the hidden menu` in `e2e/frame.spec.ts` is `test.fixme`. It fails the same way on `main`, where the native menu is visible, so it is the harness and not the frameless window; a person has to check that Ctrl+K works with the menu hidden.
 - Clipboard on Wayland, fullscreen in the Player, theme following a live OS light/dark change, keyboard focus order.
 - Real form delivery on the website (the live key is set, but no submission has been sent yet), and the installer script run end to end against a release.
