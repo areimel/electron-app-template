@@ -1,9 +1,11 @@
 import type { LinkKey } from "../brand";
 import type { MenuContext } from "../commands";
+import type { MenuAction } from "../menuModel";
 import { event, invoke } from "./define";
 
 export interface AppInfo { version: string; platform: string; electron: string; chrome: string; node: string; isPackaged: boolean }
 export interface DeepLink { view: "home" | "settings" | "app"; appId?: string; recordId?: string }
+export interface WindowFrameState { maximized: boolean; fullscreen: boolean; focused: boolean }
 // app-template://home | app-template://settings | app-template://open/<appId>[/<recordId>]
 // appId matches ^[a-z][a-z0-9-]{0,31}$, recordId isRecordId; the renderer checks appId against its registry.
 
@@ -17,6 +19,9 @@ export const appIpc = {
   "window:close-requested": event(),
   "window:confirm-close": invoke<[], void>(),
   "window:toggle-fullscreen": invoke<[], void>(),
+  "window:run": invoke<[MenuAction], void>(),            // a menu action; reload and dev tools are refused when packaged
+  "window:get-state": invoke<[], WindowFrameState>(),
+  "window:state-changed": event<WindowFrameState>(),
   "log:write": invoke<[level: "info" | "warn" | "error", message: string], void>(),  // max 2 000 chars, 20/min
   "links:open": invoke<[LinkKey], void>(),
 } as const;
