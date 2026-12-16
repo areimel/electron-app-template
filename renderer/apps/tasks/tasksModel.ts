@@ -8,6 +8,12 @@ export function visibleTasks(tasks: readonly Task[], filter: TaskFilter): Task[]
   return tasks.filter((t) => t.done === (filter === "done"));
 }
 
+/** The first `limit` open tasks in list order, and how many more are open beyond them (the desktop widget). */
+export function openPreview(tasks: readonly Task[], limit: number): { shown: Task[]; more: number } {
+  const open = visibleTasks(tasks, "active");
+  return { shown: open.slice(0, Math.max(0, limit)), more: Math.max(0, open.length - Math.max(0, limit)) };
+}
+
 export function taskCounts(tasks: readonly Task[]): { all: number; active: number; done: number } {
   const done = tasks.filter((t) => t.done).length;
   return { all: tasks.length, active: tasks.length - done, done };

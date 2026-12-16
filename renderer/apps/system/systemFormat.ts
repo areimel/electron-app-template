@@ -16,3 +16,8 @@ export function fraction(part: number, whole: number): number {
 }
 
 export const formatPercent = (n: number): string => `${n.toFixed(1)}%`;
+
+/** Whole percent, 0 to 100, for a big numeral; shares fraction's clamping. */
+export function wholePercent(part: number, whole: number): number {
+  return Math.round(fraction(part, whole) * 100);
+}

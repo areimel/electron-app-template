@@ -1,0 +1,15 @@
+/* News widget: a quiet list of headlines, two lines at most, one hairline between rows. */
+.news-widget-list { margin: 0; padding: 0; list-style: none; flex: 1; min-height: 0; overflow: hidden; }
+.news-widget-row { border-bottom: var(--line-w) solid var(--line); }
+.news-widget-row:last-child { border-bottom: 0; }
+.news-widget-item {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; padding: var(--sp-2) 0;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.news-widget-item:hover .news-widget-title { color: var(--accent-text); }
+.news-widget-item:focus-visible { outline-offset: -2px; }
+.news-widget-title {
+  font-weight: var(--fw-medium); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.news-widget-meta { color: var(--text-muted); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

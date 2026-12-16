@@ -68,3 +68,24 @@ describe("fraction and formatPercent", () => {
     expect(formatPercent(7)).toBe("7.0%");
   });
 });
+
+import { shouldSample } from "../../electron/features/systemModel";
+import { wholePercent } from "../../renderer/apps/system/systemFormat";
+
+describe("shouldSample", () => {
+  const on = { alive: true, visible: true, minimized: false };
+  it("is off with no subscribers", () => expect(shouldSample([])).toBe(false));
+  it("is on while one subscriber is on screen", () => expect(shouldSample([on])).toBe(true));
+  it("is off when every subscriber is hidden, minimised or gone", () => {
+    expect(shouldSample([{ ...on, visible: false }, { ...on, minimized: true }, { ...on, alive: false }])).toBe(false);
+  });
+  it("stays on when only one of two is on screen", () => expect(shouldSample([{ ...on, visible: false }, on])).toBe(true));
+});
+
+describe("wholePercent", () => {
+  it("rounds and clamps", () => {
+    expect(wholePercent(1, 3)).toBe(33);
+    expect(wholePercent(5, 0)).toBe(0);
+    expect(wholePercent(200, 100)).toBe(100);
+  });
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Task } from "../../shared/collections/tasks";
-import { formatDue, isOverdue, moveId, moveVisible, taskCounts, visibleTasks } from "../../renderer/apps/tasks/tasksModel";
+import { formatDue, isOverdue, moveId, moveVisible, openPreview, taskCounts, visibleTasks } from "../../renderer/apps/tasks/tasksModel";
 
 const t = (id: string, done: boolean, due: string | null = null): Task => ({ id, title: id, done, due, createdAt: 0, updatedAt: 0 });
 const list = [t("a", false), t("b", true), t("c", false), t("d", true)];
@@ -57,5 +57,19 @@ describe("dates", () => {
   it("shows the year only when it is not this year", () => {
     expect(formatDue("2026-03-09", now)).not.toMatch(/2026/);
     expect(formatDue("2025-03-09", now)).toMatch(/2025/);
+  });
+});
+
+describe("openPreview", () => {
+  const mk = (id: string, done: boolean) => t(id, done);
+  const tasks = [mk("a", false), mk("b", true), mk("c", false), mk("d", false)];
+  it("keeps list order, skips done tasks and counts the rest", () => {
+    const r = openPreview(tasks, 2);
+    expect(r.shown.map((t) => t.id)).toEqual(["a", "c"]);
+    expect(r.more).toBe(1);
+  });
+  it("has nothing more when everything fits, and handles an empty list", () => {
+    expect(openPreview(tasks, 6)).toMatchObject({ more: 0 });
+    expect(openPreview([], 6)).toEqual({ shown: [], more: 0 });
   });
 });
