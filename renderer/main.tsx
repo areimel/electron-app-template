@@ -14,5 +14,6 @@ const initial = window.app.initialTheme;
 document.documentElement.dataset.theme = initial.theme;
 document.documentElement.dataset.mode = initial.mode;
 document.documentElement.dataset.contrast = initial.contrast;
+document.documentElement.dataset.platform = window.app.platform;
 
 createRoot(document.getElementById("root")!).render(<App />);

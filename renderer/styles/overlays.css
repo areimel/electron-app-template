@@ -72,7 +72,7 @@
 
 /* Dialog */
 .dialog-backdrop {
-  position: fixed; inset: 0; z-index: var(--z-dialog); display: grid; place-items: center; padding: var(--sp-4);
+  position: fixed; inset: var(--titlebar-h) 0 0 0; z-index: var(--z-dialog); display: grid; place-items: center; padding: var(--sp-4);
   background: var(--scrim); animation: fade-in var(--dur) var(--ease);
 }
 /* Shown in place (Dialog `inline`): no viewport cover, no scrim. */
