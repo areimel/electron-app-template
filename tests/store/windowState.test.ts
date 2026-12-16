@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitToDisplays, healWindowState, type Rect } from "../../electron/store/windowStateShape";
+import { fitPosition, fitToDisplays, healWindowState, type Rect } from "../../electron/store/windowStateShape";
 
 const screen1: Rect = { x: 0, y: 0, width: 1920, height: 1080 };
 const screen2: Rect = { x: 1920, y: 0, width: 1280, height: 1024 };
@@ -62,5 +62,32 @@ describe("fitToDisplays", () => {
   });
   it("with no displays known, applies the minimum and nothing else", () => {
     expect(fitToDisplays(at(10, 10, 300, 300), []).bounds).toEqual({ x: 10, y: 10, width: 720, height: 480 });
+  });
+});
+
+describe("fitToDisplays with a minimum", () => {
+  it("uses the given minimum instead of 720x480", () => {
+    const r = fitToDisplays({ bounds: { x: 10, y: 10, width: 100, height: 50 }, maximized: false }, [screen1], { width: 200, height: 120 });
+    expect(r.bounds).toEqual({ x: 10, y: 10, width: 200, height: 120 });
+  });
+});
+
+describe("fitPosition", () => {
+  const size = { width: 260, height: 180 };
+  it("leaves an on-screen position unchanged", () => {
+    expect(fitPosition({ x: 100, y: 100 }, size, [screen1])).toEqual({ x: 100, y: 100 });
+  });
+  it("pulls a position that is partly off an edge back in", () => {
+    expect(fitPosition({ x: 1800, y: 1000 }, size, [screen1])).toEqual({ x: 1660, y: 900 });
+    expect(fitPosition({ x: -100, y: -20 }, size, [screen1])).toEqual({ x: 0, y: 0 });
+  });
+  it("gives null when it is off every display or there are none", () => {
+    expect(fitPosition({ x: 5000, y: 5000 }, size, [screen1, screen2])).toBeNull();
+    expect(fitPosition({ x: 0, y: 0 }, size, [])).toBeNull();
+  });
+  it("works on a second monitor with a negative x", () => {
+    const left: Rect = { x: -1280, y: 0, width: 1280, height: 1024 };
+    expect(fitPosition({ x: -500, y: 200 }, size, [screen1, left])).toEqual({ x: -500, y: 200 });
+    expect(fitPosition({ x: -1300, y: 200 }, size, [screen1, left])).toEqual({ x: -1280, y: 200 });
   });
 });

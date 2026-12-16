@@ -29,27 +29,52 @@ export function healWindowState(raw: unknown): WindowState {
 
 const overlap = (a0: number, a1: number, b0: number, b1: number): number => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));
 
-/** Keeps the window on a visible work area; drops x/y when off every display; min 720x480. */
-export function fitToDisplays(s: WindowState, workAreas: Rect[]): WindowState {
-  if (!s.bounds) return s;
-  const { x, y } = s.bounds;
-  let width = Math.max(MIN_WIDTH, s.bounds.width);
-  let height = Math.max(MIN_HEIGHT, s.bounds.height);
-  if (workAreas.length === 0) return { ...s, bounds: { x, y, width, height } };
-
-  const area = x === undefined || y === undefined ? undefined : workAreas.find((w) =>
+/** The work area the window sufficiently overlaps (VISIBLE_W x VISIBLE_H, or less for a small window). */
+function visibleArea(x: number, y: number, width: number, height: number, workAreas: Rect[]): Rect | undefined {
+  return workAreas.find((w) =>
     overlap(x, x + width, w.x, w.x + w.width) >= Math.min(VISIBLE_W, width) &&
     overlap(y, y + height, w.y, w.y + w.height) >= Math.min(VISIBLE_H, height));
+}
+
+const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(v, hi));
+
+/** Keeps the window on a visible work area; drops x/y when off every display; the minimum size defaults to 720x480. */
+export function fitToDisplays(
+  s: WindowState,
+  workAreas: Rect[],
+  min: { width: number; height: number } = { width: MIN_WIDTH, height: MIN_HEIGHT },
+): WindowState {
+  if (!s.bounds) return s;
+  const { x, y } = s.bounds;
+  let width = Math.max(min.width, s.bounds.width);
+  let height = Math.max(min.height, s.bounds.height);
+  if (workAreas.length === 0) return { ...s, bounds: { x, y, width, height } };
+
+  const area = x === undefined || y === undefined ? undefined : visibleArea(x, y, width, height, workAreas);
   const target = area ?? workAreas[0];
-  width = Math.max(MIN_WIDTH, Math.min(width, target.width));
-  height = Math.max(MIN_HEIGHT, Math.min(height, target.height));
+  width = Math.max(min.width, Math.min(width, target.width));
+  height = Math.max(min.height, Math.min(height, target.height));
   if (!area || x === undefined || y === undefined) return { ...s, bounds: { width, height } };
   return {
     ...s,
     bounds: {
-      x: Math.max(area.x, Math.min(x, area.x + area.width - width)),
-      y: Math.max(area.y, Math.min(y, area.y + area.height - height)),
+      x: clamp(x, area.x, area.x + area.width - width),
+      y: clamp(y, area.y, area.y + area.height - height),
       width, height,
     },
+  };
+}
+
+/** For a small fixed-size window: the position pulled fully inside the work area it is visible on, or null when it is on none. */
+export function fitPosition(
+  p: { x: number; y: number },
+  size: { width: number; height: number },
+  workAreas: Rect[],
+): { x: number; y: number } | null {
+  const area = visibleArea(p.x, p.y, size.width, size.height, workAreas);
+  if (!area) return null;
+  return {
+    x: Math.max(area.x, Math.min(p.x, area.x + area.width - size.width)),
+    y: Math.max(area.y, Math.min(p.y, area.y + area.height - size.height)),
   };
 }
