@@ -9,6 +9,7 @@ import { IS_MAC } from "../utils/platform";
 import type { AppDefinition } from "../apps/types";
 import { AppMenu } from "./AppMenu";
 import type { HandlerRegistry } from "./handlerRegistry";
+import { PinButton } from "./PinButton";
 import { WindowControls } from "./WindowControls";
 
 const MODE_ICON: Record<ModeSetting, IconName> = { system: "monitor", light: "sun", dark: "moon" };
@@ -49,6 +50,7 @@ export function TitleBar({ name, mode, hintOf, paletteKey, onPalette, onSettings
         <IconButton icon="settings" label={hintOf("shell.settings")} onClick={onSettings} />
         <AppMenu app={app} registry={registry} commandsEnabled={commandsEnabled} open={menuOpen}
           onOpenChange={onMenuOpenChange} title={hintOf("shell.menu")} />
+        {IS_MAC && !fullscreen && <PinButton className="icon-btn" />}
       </div>
       {controls && <span className="titlebar-divider" />}
       {controls && <WindowControls />}

@@ -2,8 +2,9 @@ import { Icon, type IconName } from "../components/common/Icon";
 import { useWindowFrame } from "../hooks/useWindowFrame";
 import { IS_MAC } from "../utils/platform";
 import { fire } from "./ipcSafe";
+import { PinButton } from "./PinButton";
 
-/** Minimize, maximize or restore, and close, for the frameless window. Mac keeps its own traffic lights. */
+/** Keep on top, minimize, maximize or restore, and close, for the frameless window. Mac keeps its own traffic lights. */
 export function WindowControls() {
   const { maximized, fullscreen } = useWindowFrame();
   if (IS_MAC || fullscreen) return null;
@@ -16,6 +17,7 @@ export function WindowControls() {
   );
   return (
     <div className="titlebar-winctls">
+      <PinButton className="titlebar-winctl" />
       {button("Minimize", "minimize", "minimize")}
       {button(maximized ? "Restore" : "Maximize", maximized ? "restore" : "maximize", "toggleMaximize")}
       {button("Close", "close", "close", "is-close")}
