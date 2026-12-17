@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { NewsFeed, NewsPage } from "../../../shared/ipc/news";
 import { isSuperseded } from "../../../shared/superseded";
+import { useAppEvent } from "../../hooks/useAppEvent";
 import { errorMessage } from "../../utils/errorMessage";
 
 export interface NewsState {
@@ -10,6 +11,8 @@ export interface NewsState {
   /** The last request failed (not offline: that is a page with `offline` set). */
   error: string | null;
   refresh(): void;
+  /** Asks again without forcing a download and without the loading state: main downloads only when its cache is stale. */
+  reload(): void;
 }
 
 /**
@@ -22,22 +25,25 @@ export function useNews(feed: NewsFeed): NewsState {
   const [error, setError] = useState<string | null>(null);
   const request = useRef(0);
 
-  const load = useCallback((refresh: boolean) => {
+  // `quiet` re-reads the list without the loading state, so a push from main does not flicker the page.
+  const load = useCallback((refresh: boolean, quiet = false) => {
     const id = ++request.current;
-    setLoading(true);
+    if (!quiet) setLoading(true);
     window.app.invoke("news:list", { feed, refresh }).then(
       (p) => {
         if (id !== request.current) return;
         setPage(p); setError(null); setLoading(false);
       },
       (e: unknown) => {
-        if (id !== request.current || isSuperseded(e)) return;
-        const message = errorMessage(e);
-        setLoading(false);
-        setError(message);
+        if (id !== request.current) return;   // a newer request owns the state
+        setLoading(false);                    // superseded or failed, the latest request is over: never leave loading stuck
+        if (!isSuperseded(e)) setError(errorMessage(e));
       },
     );
   }, [feed]);
+
+  // Another window (or this one) downloaded the feed: read the fresh cache.
+  useAppEvent("news:changed", (changed) => { if (changed === feed) load(false, true); });
 
   useEffect(() => { setError(null); load(false); }, [load]);
 
@@ -45,5 +51,6 @@ export function useNews(feed: NewsFeed): NewsState {
     page: page?.feed === feed ? page : null,
     loading, error,
     refresh: useCallback(() => load(true), [load]),
+    reload: useCallback(() => load(false, true), [load]),
   };
 }

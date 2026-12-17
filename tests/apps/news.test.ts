@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  CACHE_TTL_MS, commentsUrl, healCache, healIds, healItem, hostOf, isFresh, mapLimit, safeUrl, toItem,
+  CACHE_TTL_MS, commentsUrl, createFlights, createGenerations, healCache, healIds, healItem, hostOf, isFresh, mapLimit, safeUrl, toItem,
 } from "../../electron/features/newsModel";
 import { clockTime, plural, relativeTime } from "../../renderer/apps/news/relativeTime";
 
@@ -136,5 +136,52 @@ describe("relativeTime", () => {
     expect(plural(0, "comment")).toBe("0 comments");
     expect(plural(2, "story", "stories")).toBe("2 stories");
     expect(clockTime(now)).toMatch(/\d/);
+  });
+});
+
+describe("createGenerations", () => {
+  it("supersedes only the same caller's older request", () => {
+    const g = createGenerations();
+    const a1 = g.begin(1);
+    const b1 = g.begin(2);
+    const a2 = g.begin(1);
+    expect(g.isCurrent(1, a1)).toBe(false);
+    expect(g.isCurrent(1, a2)).toBe(true);
+    expect(g.isCurrent(2, b1)).toBe(true);
+  });
+  it("forgets a caller that is gone", () => {
+    const g = createGenerations();
+    const n = g.begin(7);
+    g.drop(7);
+    expect(g.size()).toBe(0);
+    expect(g.isCurrent(7, n)).toBe(false);
+  });
+});
+
+describe("createFlights", () => {
+  it("shares one run per key and starts again once it settles", async () => {
+    const f = createFlights<string, number>();
+    let starts = 0;
+    let release!: (n: number) => void;
+    const start = () => { starts++; return new Promise<number>((r) => { release = r; }); };
+    const p1 = f.run("top", start);
+    const p2 = f.run("top", start);
+    expect(p1).toBe(p2);
+    expect(starts).toBe(1);
+    release(5);
+    expect(await p1).toBe(5);
+    expect(f.size()).toBe(0);
+    void f.run("top", async () => 1);
+    expect(f.size()).toBe(1);
+  });
+  it("lets a failure settle every waiter and clears the entry", async () => {
+    const f = createFlights<string, number>();
+    const p = f.run("x", () => Promise.reject(new Error("boom")));
+    await expect(p).rejects.toThrow("boom");
+    expect(f.size()).toBe(0);
+  });
+  it("keeps different keys apart", () => {
+    const f = createFlights<string, number>();
+    expect(f.run("a", async () => 1)).not.toBe(f.run("b", async () => 2));
   });
 });

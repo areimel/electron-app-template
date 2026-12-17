@@ -8,6 +8,12 @@ import { buildTemplate } from "./menuTemplate";
 // menu from the context the renderer sends with menu:set-context (checked by sanitizeMenuContext in the handler).
 let context: MenuContext = { apps: [], app: null };
 let built = false;
+let afterRebuild: (() => void) | null = null;
+
+/** Called after every rebuild: setApplicationMenu reaches every window, and widget windows must not keep it. */
+export function onMenuRebuilt(cb: () => void): void {
+  afterRebuild = cb;
+}
 
 function rebuild(): void {
   Menu.setApplicationMenu(Menu.buildFromTemplate(buildTemplate({
@@ -17,6 +23,7 @@ function rebuild(): void {
     send: (id) => emit("menu:command", id),
     openLink,
   })));
+  afterRebuild?.();
 }
 
 export function buildMenu(): void {

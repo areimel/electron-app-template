@@ -108,3 +108,40 @@ export async function mapLimit<T, R>(inputs: readonly T[], limit: number, fn: (x
   await Promise.all(Array.from({ length: Math.min(limit, inputs.length) }, worker));
   return results;
 }
+
+/**
+ * One request counter per caller (a web contents id): a caller's newer request supersedes only that caller's
+ * older one, so a widget asking for headlines never cancels the News sheet's request.
+ */
+export function createGenerations() {
+  const counts = new Map<number, number>();
+  return {
+    /** Starts a request for `caller` and returns its number. */
+    begin(caller: number): number {
+      const n = (counts.get(caller) ?? 0) + 1;
+      counts.set(caller, n);
+      return n;
+    },
+    /** True while `gen` is still the caller's newest request. */
+    isCurrent: (caller: number, gen: number): boolean => counts.get(caller) === gen,
+    /** The caller is gone: forget it. */
+    drop: (caller: number): void => { counts.delete(caller); },
+    size: (): number => counts.size,
+  };
+}
+
+/** Callers that ask for the same key while it is running share one promise instead of starting another. */
+export function createFlights<K, T>() {
+  const running = new Map<K, Promise<T>>();
+  return {
+    run(key: K, start: () => Promise<T>): Promise<T> {
+      const existing = running.get(key);
+      if (existing) return existing;
+      const p = start().finally(() => { if (running.get(key) === p) running.delete(key); });
+      running.set(key, p);
+      return p;
+    },
+    clear: (): void => running.clear(),
+    size: (): number => running.size,
+  };
+}

@@ -4,6 +4,8 @@ import { useSetting } from "../hooks/useSettings";
 import { AboutSection } from "./AboutSection";
 import { AppearanceSection } from "./AppearanceSection";
 import { DataSection } from "./DataSection";
+import { WidgetsSection } from "./WidgetsSection";
+import { X11Field } from "./X11Field";
 import "./settings.css";
 
 function BehaviourSection() {
@@ -15,6 +17,7 @@ function BehaviourSection() {
       <Field label="Close to tray" hint="Closing the window keeps the app running in the tray. Needs a visible tray icon.">
         <Switch label="Close to tray" checked={closeToTray} onChange={setCloseToTray} />
       </Field>
+      <X11Field />
       <Field label="Notifications" hint="Show a system notification when something finishes, such as a timer.">
         <Switch label="Notifications" checked={notifications} onChange={setNotifications} />
       </Field>
@@ -30,6 +33,7 @@ export function SettingsScreen() {
         <h1>Settings</h1>
         <AppearanceSection />
         <BehaviourSection />
+        <WidgetsSection />
         <DataSection />
         <AboutSection />
       </div>

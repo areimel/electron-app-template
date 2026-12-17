@@ -1,7 +1,14 @@
 # Changelog
 
 ## Unreleased
+- Desktop widgets: small frameless windows outside the main window, turned on in Settings > Widgets. Five come with the template: Clock, Timer, System meters, Tasks and News headlines. Each keeps its position, can sit above or below other windows, be locked in place, and be made see-through; a right-click or the `…` button opens its menu
+- Widgets keep running when the main window is closed; the tray and the command "Hide or show widgets" (Ctrl+Shift+D) put them away and bring them back
+- Widgets need X11 for position, layers, all workspaces and opacity: on Wayland Settings shows those options disabled with the reason (the "Use X11" switch is in Behaviour)
+- A widget can call only the channels declared for it, and only the collections its spec lists; the main window and widget windows are told apart on every call
+- The Timer, System meters, Tasks and News sheets share their logic with their widgets; News fetches once for every window that asks
+- New guide `docs/guides/add-a-widget.md`; `node scripts/capture.mjs --widget <id>` screenshots a widget window
 - Custom window frame: off Mac the OS title bar is gone and the page draws its own, with minimize, maximize and close buttons and a `…` menu (File, Edit, View, Go, Window, Help; F10 opens it). The native menu is built from the same model and stays hidden, so its shortcuts still work
+- Keep on top: a pin button left of the window controls (Ctrl+Shift+T). On Linux it needs X11: Settings > Behaviour has a "Use X11" switch, since Wayland does not let an app stay on top
 - `pnpm dev` uses the next free port when 5173 is taken, so several projects can run at once
 - Saved data can live in one SQLite database instead of JSON files; the switch is one constant in the store config, and existing JSON data is imported on the first launch. JSON stays the default
 - Five themes: Gruvbox and Kojima are new. Each theme has a soft and a hard contrast, and its own choice for light and for dark

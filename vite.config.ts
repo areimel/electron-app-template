@@ -25,6 +25,8 @@ export default defineConfig(({ mode }) => ({
   ],
   build: {
     outDir: resolve(import.meta.dirname, "dist-renderer"), emptyOutDir: true,
+    // Two pages: the app, and the light page every desktop-widget window loads.
+    rollupOptions: { input: { index: resolve(import.meta.dirname, "renderer/index.html"), widget: resolve(import.meta.dirname, "renderer/widget.html") } },
     // The CSP has no data: font-src: never inline font files (small subsets fall under the 4 KB default).
     assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
   },

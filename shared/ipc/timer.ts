@@ -4,12 +4,12 @@ export interface TimerState { status: "idle" | "running" | "paused" | "done"; la
   durationMs: number; remainingMs: number; endsAt: number | null }   // remaining = endsAt - now while running
 
 export const timerIpc = {
-  "timer:get": invoke<[], TimerState>(),
-  "timer:start": invoke<[{ minutes: number; label: string }], TimerState>(),
-  "timer:pause": invoke<[], TimerState>(),
-  "timer:resume": invoke<[], TimerState>(),
-  "timer:reset": invoke<[], TimerState>(),
-  "timer:changed": event<TimerState>(),
+  "timer:get": invoke<[], TimerState>({ widget: true }),
+  "timer:start": invoke<[{ minutes: number; label: string }], TimerState>({ widget: true }),
+  "timer:pause": invoke<[], TimerState>({ widget: true }),
+  "timer:resume": invoke<[], TimerState>({ widget: true }),
+  "timer:reset": invoke<[], TimerState>({ widget: true }),
+  "timer:changed": event<TimerState>({ widget: true }),
 } as const;
 
 export const MIN_MINUTES = 1;

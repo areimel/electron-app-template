@@ -1,8 +1,7 @@
-import { app, type BrowserWindow } from "electron";
+import { app, BrowserWindow, type WebContents } from "electron";
 import os from "node:os";
-import { emit } from "../ipc/handle";
-import { getWindow } from "../window";
-import { cpuPercent, cpuTimes, osName, roundLoad, type CpuTimes } from "./systemModel";
+import { emitTo } from "../ipc/handle";
+import { cpuPercent, cpuTimes, osName, roundLoad, shouldSample, type CpuTimes } from "./systemModel";
 import type { SystemInfo, SystemSample } from "../../shared/ipc/system";
 
 const INTERVAL_MS = 1000;
@@ -32,64 +31,72 @@ function sample(): SystemSample {
   };
 }
 
-// Sampling runs only while the renderer is subscribed AND the window is on screen.
-let subscribed = false;
+// Sampling runs only while at least one subscriber (the main window, a widget window) is on screen.
+interface Subscriber { contents: WebContents; win: BrowserWindow | null; onWindow(): void; onNavigate(d: { isMainFrame: boolean; isSameDocument: boolean }): void; onDestroyed(): void }
+
+const subscribers = new Map<WebContents, Subscriber>();
 let timer: NodeJS.Timeout | null = null;
-let watched: BrowserWindow | null = null;
 
 const WINDOW_EVENTS = ["show", "hide", "minimize", "restore", "closed"] as const;
 
-function shouldRun(): boolean {
-  const w = getWindow();
-  return subscribed && !!w && w.isVisible() && !w.isMinimized();
+function views() {
+  return [...subscribers.values()].map((s) => ({
+    alive: !s.contents.isDestroyed() && !!s.win && !s.win.isDestroyed(),
+    visible: !!s.win && !s.win.isDestroyed() && s.win.isVisible(),
+    minimized: !!s.win && !s.win.isDestroyed() && s.win.isMinimized(),
+  }));
 }
 
 function sync(): void {
-  const run = shouldRun();
+  const run = shouldSample(views());
   if (run && !timer) {
     last = cpuTimes(os.cpus());                     // fresh baseline: the first push covers one interval
-    timer = setInterval(() => emit("system:sample", sample()), INTERVAL_MS);
+    timer = setInterval(push, INTERVAL_MS);
   } else if (!run && timer) {
     clearInterval(timer);
     timer = null;
   }
 }
 
-function onWindowEvent(): void {
-  if (!getWindow()) subscribed = false;             // closed: forget the subscription
-  sync();
+function push(): void {
+  const s = sample();
+  for (const sub of subscribers.values()) if (!sub.contents.isDestroyed()) emitTo(sub.contents, "system:sample", s);
 }
 
-// A reload discards the page without running its cleanup, so it counts as an unsubscribe.
-function onNavigate(d: { isMainFrame: boolean; isSameDocument: boolean }): void {
-  if (d.isMainFrame && !d.isSameDocument) unsubscribe();
-}
-
-function unwatch(): void {
-  if (!watched) return;
-  if (!watched.isDestroyed()) {
-    for (const name of WINDOW_EVENTS) watched.removeListener(name as "show", onWindowEvent);
-    watched.webContents.removeListener("did-start-navigation", onNavigate);
+function drop(contents: WebContents): void {
+  const sub = subscribers.get(contents);
+  if (!sub) return;
+  subscribers.delete(contents);
+  if (sub.win && !sub.win.isDestroyed()) for (const name of WINDOW_EVENTS) sub.win.removeListener(name as "show", sub.onWindow);
+  if (!contents.isDestroyed()) {
+    contents.removeListener("did-start-navigation", sub.onNavigate);
+    contents.removeListener("destroyed", sub.onDestroyed);
   }
-  watched = null;
 }
 
-/** Returns a first sample (its CPU value is 0: there is no earlier reading); pushes follow every second. */
-export function subscribe(): SystemSample {
-  const w = getWindow();
-  if (w && watched !== w) {
-    unwatch();
-    watched = w;
-    for (const name of WINDOW_EVENTS) w.on(name as "show", onWindowEvent);
-    w.webContents.on("did-start-navigation", onNavigate);
+/**
+ * Adds the caller to the subscribers and returns a first sample (its CPU value is 0: there is no earlier reading);
+ * pushes follow every second to every subscriber. Subscribing twice from one page is one subscription.
+ */
+export function subscribe(contents: WebContents): SystemSample {
+  if (!subscribers.has(contents)) {
+    const sub: Subscriber = {
+      contents, win: BrowserWindow.fromWebContents(contents),
+      onWindow: () => { if (sub.win?.isDestroyed()) drop(contents); sync(); },
+      // A reload discards the page without running its cleanup, so it counts as an unsubscribe.
+      onNavigate: (d) => { if (d.isMainFrame && !d.isSameDocument) { drop(contents); sync(); } },
+      onDestroyed: () => { drop(contents); sync(); },
+    };
+    subscribers.set(contents, sub);
+    if (sub.win) for (const name of WINDOW_EVENTS) sub.win.on(name as "show", sub.onWindow);
+    contents.on("did-start-navigation", sub.onNavigate);
+    contents.on("destroyed", sub.onDestroyed);
   }
-  subscribed = true;
   sync();
   return sample();
 }
 
-export function unsubscribe(): void {
-  subscribed = false;
+export function unsubscribe(contents: WebContents): void {
+  drop(contents);
   sync();
-  unwatch();
 }

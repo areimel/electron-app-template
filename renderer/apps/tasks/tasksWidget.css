@@ -1,0 +1,9 @@
+/* Tasks widget: a quiet list, one hairline between rows. The checkbox label is the task title. */
+.tasks-widget-list { margin: 0; padding: 0; list-style: none; flex: 1; min-height: 0; overflow: hidden; }
+.tasks-widget-row { border-bottom: var(--line-w) solid var(--line); }
+.tasks-widget-row:last-child { border-bottom: 0; }
+.tasks-widget-check { display: flex; align-items: flex-start; padding: var(--sp-2) 0; width: 100%; }
+.tasks-widget-check .checkbox-label {
+  min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+.tasks-widget-check .checkbox-box { flex: none; margin-top: 2px; }

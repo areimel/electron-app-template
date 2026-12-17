@@ -3,7 +3,9 @@ import type { CommandSpec } from "../../shared/commands";
 import { APPS } from "../apps/registry";
 import type { AppDefinition } from "../apps/types";
 import { useAppEvent } from "../hooks/useAppEvent";
+import { useWidgets } from "../hooks/useWidgets";
 import { useSetting } from "../hooks/useSettings";
+import { useWindowFrame } from "../hooks/useWindowFrame";
 import { useShortcuts } from "../hooks/useShortcuts";
 import { menuContext } from "./commandTable";
 import type { HandlerRegistry } from "./handlerRegistry";
@@ -30,6 +32,10 @@ interface Options {
 export function useShellCommands(o: Options): void {
   const { registry, commands, activeApp, navigate, togglePalette, toggleHelp, openMenu } = o;
   const [mode, setMode] = useSetting("mode");
+  const [keepOnTop, setKeepOnTop] = useSetting("keepOnTop");
+  const { canKeepOnTop } = useWindowFrame();
+  const widgets = useWidgets();
+  const widgetsHidden = widgets.snapshot?.hidden ?? false;
 
   useEffect(() => {
     const handlers: Record<string, () => void> = {
@@ -41,9 +47,12 @@ export function useShellCommands(o: Options): void {
       "shell.cycleMode": () => setMode(nextMode(mode)),
       "shell.fullscreen": () => fire(() => window.app.invoke("window:toggle-fullscreen"), "Toggling fullscreen"),
     };
+    // Only where the window can stay on top: on Wayland the palette leaves it out (it lists handled commands only).
+    if (canKeepOnTop) handlers["shell.keepOnTop"] = () => setKeepOnTop(!keepOnTop);
+    handlers["shell.toggleWidgets"] = () => { void widgets.setHidden(!widgetsHidden).catch(() => {}); };
     for (const a of APPS) handlers[`go.${a.id}`] = () => navigate({ type: "open", appId: a.id });
     return registry.register(handlers);
-  }, [registry, navigate, togglePalette, toggleHelp, openMenu, mode, setMode]);
+  }, [registry, navigate, togglePalette, toggleHelp, openMenu, mode, setMode, canKeepOnTop, keepOnTop, setKeepOnTop, widgets.setHidden, widgetsHidden]);
 
   useShortcuts(commands, registry.table, o.commandsEnabled);
 
