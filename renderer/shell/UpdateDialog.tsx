@@ -18,8 +18,10 @@ export function UpdateDialog({ update, onClose }: { update: UpdateApi; onClose()
     skip: () => { update.skip(); onClose(); },
     later: onClose,
   };
+  // Initial focus (Dialog's [data-autofocus]): the primary action; with none, the copy button when the command shows, else the first quiet action.
+  const focusId = m.primary?.id ?? (m.command === "shown" ? null : (m.secondary[0] ?? m.footer[m.footer.length - 1])?.id ?? null);
   const btn = (a: UpdateAction, variant: "primary" | "quiet" | "link", extra?: { className?: string }) =>
-    <Button key={a.id} variant={variant} className={extra?.className} onClick={run[a.id]}>{a.label}</Button>;
+    <Button key={a.id} variant={variant} className={extra?.className} onClick={run[a.id]} data-autofocus={a.id === focusId ? "" : undefined}>{a.label}</Button>;
   const [start, ...rest] = m.footer;
 
   return (
@@ -46,7 +48,7 @@ export function UpdateDialog({ update, onClose }: { update: UpdateApi; onClose()
       )}
       {m.indeterminate && <Spinner label={m.lines[0] ?? "Working"} />}
       {m.error && <FieldError id="update-error">{m.error}</FieldError>}
-      {m.command === "shown" && <UpdateCommand command={s.installCommand} />}
+      {m.command === "shown" && <UpdateCommand command={s.installCommand} autoFocus={focusId === null} />}
       {m.command === "disclosure" && (
         <details className="update-terminal">
           <summary>Update from a terminal instead</summary>

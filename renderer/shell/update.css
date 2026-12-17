@@ -11,6 +11,7 @@
 @media (max-width: 760px) { .update-chip { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; } }
 
 .update-current, .update-line { margin: 0; color: var(--text-muted); line-height: var(--lh-body); }
+.dialog-body > * + .update-current, .dialog-body > * + .update-line, .dialog-body > * + .update-progress { margin-top: var(--sp-3); }
 .update-notes {
   max-height: 14rem; overflow: auto; padding: var(--sp-3); white-space: pre-wrap; overflow-wrap: anywhere;
   border: var(--line-w) solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--text); line-height: var(--lh-body);

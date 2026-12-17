@@ -1,11 +1,12 @@
 import { _electron as electron, test as base, type ElectronApplication, type Page } from "@playwright/test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DISPLAY_NUM, PREFIX, displayEnv, dropLock, ensureDisplay, takeLock } from "../scripts/lib/display.mjs";
 import { seedProfile } from "../scripts/lib/seed.mjs";
 
 const ROOT = resolve(__dirname, "..");
+const FEED_FILE = "update-feed.json";
 
 export type SeedKind = "empty" | "seeded" | "light";
 export type Backend = "json" | "sqlite";
@@ -14,6 +15,8 @@ export interface Running { app: ElectronApplication; page: Page }
 interface Fixtures {
   seed: SeedKind;
   backend: Backend;
+  /** A GitHub "latest release" payload main reports at start (dev-only APP_UPDATE_FEED, written into the profile); null = none. */
+  feed: Record<string, unknown> | null;
   profile: string;
   launch(link?: string): Promise<Running>;
   relaunch(link?: string): Promise<Running>;
@@ -41,19 +44,29 @@ export const test = base.extend<Fixtures, { display: void }>({
   // Which store backend the app runs with (dev-only override APP_STORE_BACKEND, see electron/store/config.ts).
   backend: ["json", { option: true }],
 
-  profile: async ({ seed }, use) => {
+  feed: [null, { option: true }],
+
+  profile: async ({ seed, feed }, use) => {
     const dir = mkdtempSync(join(tmpdir(), `${PREFIX}-e2e-`));
     if (seed !== "empty") seedProfile(dir, { light: seed === "light" });
+    // No test run may reach api.github.com: automatic update checks are off in every profile (a feed file still reports its release).
+    const settingsFile = join(dir, "settings.json");
+    const saved = existsSync(settingsFile) ? JSON.parse(readFileSync(settingsFile, "utf8")) : { version: 1, values: {} };
+    saved.values = { ...saved.values, autoCheckUpdates: false };
+    writeFileSync(settingsFile, JSON.stringify(saved) + "\n");
+    if (feed) writeFileSync(join(dir, FEED_FILE), JSON.stringify(feed));
     await use(dir);
     rmSync(dir, { recursive: true, force: true });
   },
 
-  launch: async ({ profile, backend }, use) => {
+  launch: async ({ profile, backend, feed }, use) => {
     const held: { app: ElectronApplication | null } = { app: null };
     const start = async (link?: string): Promise<Running> => {
       await held.app?.close().catch(() => undefined);
       const env = { ...process.env, ...displayEnv(), APP_WINDOW_BOUNDS: "1280x800", APP_STORE_BACKEND: backend } as Record<string, string>;
       delete env.WAYLAND_DISPLAY;
+      delete env.APP_UPDATE_FEED;
+      if (feed) env.APP_UPDATE_FEED = join(profile, FEED_FILE);
       const app = await electron.launch({
         executablePath: require("electron") as string,
         args: ["--no-sandbox", "--ozone-platform=x11", `--user-data-dir=${profile}`, ROOT, ...(link ? [link] : [])],

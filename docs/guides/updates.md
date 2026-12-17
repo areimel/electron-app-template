@@ -96,7 +96,8 @@ An existing `update-cache.json` in a user's data folder is left behind, harmless
 
 ## Not covered
 
-- Never run by a person or a machine: the real download through Electron's `net.request` against a live release, the `pkexec` password prompt and the `apt-get install`, the restart into the new version, the native notification, and the dialog on a real screen. The logic around them has unit tests (`tests/main/updateModel.test.ts`, `tests/main/updateDownload.test.ts`, `tests/updateViewModel.test.ts`).
+- Run once by machine, never by a person: the real download (`downloadRelease` in headless Electron against the live v0.1.0 release downloaded, verified and cancelled correctly).
+- Never run by a person or a machine: the `pkexec` password prompt and the `apt-get install`, the restart into the new version, the native notification, and the dialog on a real screen. The logic around them has unit tests (`tests/main/updateModel.test.ts`, `tests/main/updateDownload.test.ts`, `tests/updateViewModel.test.ts`).
 - Windows and macOS only open the releases page. There is no `electron-updater`, no signing and no delta update (`not-built.md`).
 - The only integrity check is the sha256 from the `SHA256SUMS` of the same release. It catches a damaged or swapped download, not a release published by someone who controls the repository.
 - Debian and Ubuntu family only: other Linux systems get the terminal command.
