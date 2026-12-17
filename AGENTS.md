@@ -13,6 +13,7 @@ Before every commit: `pnpm typecheck && pnpm test`, and check the exit status it
 - Main process code in `electron/`; the page in `renderer/`; code both sides import in `shared/`. Main never imports from `renderer/`; `shared/` never imports `electron` or React.
 - A demo app is `renderer/apps/<id>/` plus one line in `BASE_APPS` in `renderer/apps/registry.ts`. Guides for each common change are in `docs/guides/`.
 - A desktop widget (a small floating window) is a `*Widget.tsx` beside its demo, an entry in `shared/widgets.ts` and a line in `renderer/widget/registry.ts` (`docs/guides/add-a-widget.md`). Widget pages never use the shell hooks, and a channel is main-window only unless its declaration is flagged `{ widget: true }`.
+- Update notices and the `.deb` updater: `electron/features/update*.ts` and `renderer/shell/Update*.tsx`; no update channel takes an argument, and the repository it reads is `brand.repo` (`docs/guides/updates.md`).
 - Brand, IPC channels, commands, collections and colour tokens are each declared in one place; edit that place instead of copying values.
 - Saved data is JSON by default. The SQLite backend is one constant in `electron/store/config.ts`; a new collection under it needs a `TableDef`, a migration and an import order entry (`docs/guides/choose-a-data-source.md`).
 - Themes: five, each in soft and hard. A new one follows `docs/guides/add-a-theme.md`; `pnpm theme:check` checks the contrast.

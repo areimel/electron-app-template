@@ -28,6 +28,7 @@ Things that still need a person. The code and the docs are finished; these are w
 - [ ] Widgets: how opacity looks; the position comes back after a reboot; the tray's "Hide widgets" and "Show widgets" row
 - [ ] Widgets on native Wayland (no position restore, layer, all workspaces or opacity; Settings says why), and on macOS and Windows at all
 - [ ] Notifications: look, click-through, the Settings switch
+- [ ] Updates, on an installed `.deb` with a newer release published: the chip and the notification appear, the download shows progress and verifies, the system password prompt appears and a wrong or cancelled password leaves the dialog usable, the install completes, "Restart to finish" starts the new version; also Skip this version, Check for updates in About, and a release with no `SHA256SUMS` (command method). Windows and macOS: the releases page opens
 - [ ] Close to tray (Settings) and quitting with unsaved Editor changes
 - [ ] File dialogs: Editor open and save, Player open, data export and import
 - [ ] Drag and drop from a file manager into the Editor and the Player
@@ -39,5 +40,5 @@ Things that still need a person. The code and the docs are finished; these are w
 
 ## Maybe later
 
-- Auto-update, general multiple main windows (widget windows exist), translations, PostgreSQL, code signing: outlines in `docs/guides/not-built.md` and `docs/guides/choose-a-data-source.md`.
+- General multiple main windows (widget windows exist), translations, PostgreSQL, code signing, and the rest of auto-update (Windows and macOS installs, signature checks, `electron-updater`): outlines in `docs/guides/not-built.md` and `docs/guides/choose-a-data-source.md`.
 - An apt repository or Flatpak, so installs and updates go through the system.
