@@ -6,6 +6,7 @@ describe("defaultSettings", () => {
     expect(defaultSettings()).toEqual({
       lightTheme: "blueprint", darkTheme: "blueprint", mode: "system", lightContrast: "hard", darkContrast: "hard",
       accent: null, closeToTray: false, notifications: true, keepOnTop: false,
+      autoCheckUpdates: true, skippedVersion: null,
     });
   });
 });
@@ -17,11 +18,12 @@ describe("healSettings", () => {
   it("reads the stored envelope", () => {
     const raw = {
       version: SETTINGS_VERSION,
-      values: { lightTheme: "kraft", darkTheme: "graphite", lightContrast: "soft", mode: "dark", accent: "#AABBCC", closeToTray: true, notifications: false, keepOnTop: true },
+      values: { lightTheme: "kraft", darkTheme: "graphite", lightContrast: "soft", mode: "dark", accent: "#AABBCC", closeToTray: true, notifications: false, keepOnTop: true, autoCheckUpdates: false, skippedVersion: "1.2.3" },
     };
     expect(healSettings(raw)).toEqual({
       lightTheme: "kraft", darkTheme: "graphite", lightContrast: "soft", darkContrast: "hard",
       mode: "dark", accent: "#aabbcc", closeToTray: true, notifications: false, keepOnTop: true,
+      autoCheckUpdates: false, skippedVersion: "1.2.3",
     });
   });
   it("heals each key on its own and fills the rest", () => {
@@ -70,7 +72,7 @@ describe("healSettingsPatch", () => {
     });
   });
   it("drops invalid values", () => {
-    expect(healSettingsPatch({ theme: "x", lightTheme: "x", darkContrast: "mid", mode: "auto", accent: "#12345", closeToTray: 1, notifications: "true", keepOnTop: "yes" })).toEqual({});
+    expect(healSettingsPatch({ theme: "x", lightTheme: "x", darkContrast: "mid", mode: "auto", accent: "#12345", closeToTray: 1, notifications: "true", keepOnTop: "yes", autoCheckUpdates: "no", skippedVersion: "1.2.3-beta.1" })).toEqual({});
   });
   it("accent: valid hex is lower-cased, null clears, anything else is dropped", () => {
     expect(healSettingsPatch({ accent: "#ABCDEF" })).toEqual({ accent: "#abcdef" });
