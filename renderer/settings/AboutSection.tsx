@@ -3,6 +3,11 @@ import { brand, type LinkKey } from "../../shared/brand";
 import type { AppInfo } from "../../shared/ipc/app";
 import { Button } from "../components/common/Button";
 import { Field } from "../components/common/Field";
+import { Switch } from "../components/common/Switch";
+import { useSetting } from "../hooks/useSettings";
+import { useUpdate } from "../hooks/useUpdate";
+import { useShell } from "../shell/ShellContext";
+import { aboutStatus, updateBusy } from "../shell/updateViewModel";
 import { CHANGELOG } from "../utils/changelog";
 import { CREDITS } from "../utils/credits";
 
@@ -15,6 +20,12 @@ export function AboutSection() {
   useEffect(() => {
     window.app.invoke("app:info").then(setInfo, (e: unknown) => console.warn("app:info failed:", e));
   }, []);
+  const shell = useShell();
+  const update = useUpdate();
+  const [auto, setAuto] = useSetting("autoCheckUpdates");
+  const checkNow = () => {
+    void update.check().then((s) => { if (s?.release && !s.skipped) shell.openUpdate(); });
+  };
   const recent = CHANGELOG.slice(0, 3);
 
   return (
@@ -26,6 +37,17 @@ export function AboutSection() {
           <dt>Electron</dt><dd>{info?.electron ?? "Not available"}</dd>
           <dt>Chrome</dt><dd>{info?.chrome ?? "Not available"}</dd>
         </dl>
+      </Field>
+      <Field label="Updates">
+        <p className="update-status" role="status">{aboutStatus(update.state, Date.now())}</p>
+        <div className="update-actions">
+          <Button variant="quiet" disabled={!update.state || updateBusy(update.state)} onClick={checkNow}>Check for updates</Button>
+          {update.state?.release && <Button variant="quiet" onClick={shell.openUpdate}>View update</Button>}
+        </div>
+        <label className="update-auto">
+          <Switch checked={auto} label="Check for updates automatically" onChange={setAuto} />
+          <span>Check for updates automatically</span>
+        </label>
       </Field>
       <Field label="Links">
         {LINKS.map((l) => (

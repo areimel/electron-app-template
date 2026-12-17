@@ -16,6 +16,8 @@ export interface ShellApi {
   confirm(o: ConfirmOptions): Promise<boolean>;
   /** Tooltip text for a command id of the active sheet or the shell ("Pin note (Ctrl+P)"), from the command table. */
   hint(id: string): string;
+  /** Opens the update dialog (the title bar chip, Settings > About and the palette command all come here). */
+  openUpdate(): void;
 }
 
 /** What the hooks below need from the shell but apps never see. */

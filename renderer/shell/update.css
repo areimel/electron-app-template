@@ -1,0 +1,33 @@
+/* The updater: title bar chip, dialog parts. Tokens only. */
+.update-chip {
+  display: inline-flex; align-items: baseline; gap: var(--sp-1); min-height: 24px; padding: 0 var(--sp-2); margin-right: var(--sp-1);
+  border: var(--line-w) solid var(--accent-text); border-radius: var(--r); background: none; color: var(--text);
+  font-size: var(--fs-sm); line-height: 22px; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.update-chip:hover { background: var(--hover); }
+.update-chip:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
+.update-chip-version { font-weight: var(--fw-medium); color: var(--accent-text); }
+@media (max-width: 760px) { .update-chip { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; } }
+
+.update-current, .update-line { margin: 0; color: var(--text-muted); line-height: var(--lh-body); }
+.update-notes {
+  max-height: 14rem; overflow: auto; padding: var(--sp-3); white-space: pre-wrap; overflow-wrap: anywhere;
+  border: var(--line-w) solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--text); line-height: var(--lh-body);
+}
+.update-notes:focus-visible, .update-terminal summary:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
+.update-progress { display: grid; gap: var(--sp-2); }
+.update-bar { height: 8px; border: var(--line-w) solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; }
+.update-bar-fill { display: block; height: 100%; background: var(--accent); }
+.update-command { display: grid; gap: var(--sp-2); }
+.update-code {
+  display: block; padding: var(--sp-3); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all;
+  border: var(--line-w) solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--text); font: inherit;
+}
+.update-command-row { display: flex; align-items: center; gap: var(--sp-3); }
+.update-command-note { color: var(--text-muted); font-size: var(--fs-sm); }
+.update-terminal summary { cursor: pointer; color: var(--accent-text); width: fit-content; }
+.update-terminal[open] summary { margin-bottom: var(--sp-2); }
+.update-status { margin: 0 0 var(--sp-2); font-size: var(--fs-md); }
+.update-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.update-auto { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); font-size: var(--fs-md); }
