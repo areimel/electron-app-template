@@ -16,7 +16,8 @@ import { log } from "./logger";
 import { fetchJson } from "./net";
 import { notify } from "./notifications";
 import { showWindow } from "../window";
-import { downloadRelease, removeDownloadDir, type DownloadJob } from "./updateDownload";
+import { downloadRelease, removeDownloadDir, sha256OfFile, type DownloadJob } from "./updateDownload";
+import { DOWNLOAD_MESSAGES, DownloadError } from "./updateDownloadCore";
 import * as M from "./updateModel";
 
 const CACHE_FILE = "update-cache.json";
@@ -34,6 +35,7 @@ let timer: ReturnType<typeof setInterval> | null = null;
 let job: DownloadJob | null = null;
 let downloadDir: string | null = null;
 let filePath: string | null = null;  // the verified .deb, set only in phase "ready"
+let fileSha: string | null = null;   // the sha256 it was verified against; install() checks the file again
 let relaunchAt: number | null = null;
 let lastProgressPush = 0;
 
@@ -67,7 +69,7 @@ function set(next: M.Core): void {
 
 function cleanDir(): void {
   if (downloadDir) removeDownloadDir(downloadDir);
-  downloadDir = null; filePath = null;
+  downloadDir = null; filePath = null; fileSha = null;
 }
 
 // ---- check ----
@@ -136,15 +138,15 @@ export async function startDownload(): Promise<void> {
   });
   job = mine;
   try {
-    const path = await mine.promise;
+    const done = await mine.promise;
     if (gen !== generation || job !== mine) return;
-    filePath = path;
+    filePath = done.path; fileSha = done.sha256;
     set(M.downloadReady(core));
   } catch (e) {
     if (gen !== generation || job !== mine) return;
     cleanDir();
     if (isSuperseded(e)) set(M.downloadCancelled(core));
-    else { log.warn("update", "Download failed", e); set(M.downloadFailed(core)); }
+    else { log.warn("update", "Download failed", e); set(M.downloadFailed(core, e instanceof DownloadError ? e.message : undefined)); }
   } finally {
     if (job === mine) job = null;
   }
@@ -156,11 +158,23 @@ export function cancelDownload(): void {
 
 // ---- install ----
 
-export function install(): Promise<void> {
-  if (core.phase !== "ready" || !filePath || method().method !== "auto") return Promise.resolve();
+export async function install(): Promise<void> {
+  if (core.phase !== "ready" || !filePath || !fileSha || method().method !== "auto") return;
   const gen = generation;
   const file = filePath;
+  const sha = fileSha;
   set(M.installStarted(core));
+  // The file sat in a folder this user owns while the dialog was open: hash it again right before it is
+  // handed to root. This narrows the swap window to the moment between this check and apt reading the file;
+  // it does not close it (that needs a root-owned copy or a signed release; see docs/guides/updates.md).
+  const actual = await sha256OfFile(file).catch(() => null);
+  if (gen !== generation) return;
+  if (actual !== sha) {
+    log.warn("update", "The downloaded file changed before the install");
+    cleanDir();
+    set(M.downloadFailed(core, DOWNLOAD_MESSAGES.mismatch));
+    return;
+  }
   const env: Record<string, string> = { PATH: "/usr/sbin:/usr/bin:/sbin:/bin", LANG: "C.UTF-8" };
   for (const k of ENV_KEYS) { const v = process.env[k]; if (v) env[k] = v; }
   return new Promise<void>((resolve) => {

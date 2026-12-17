@@ -7,7 +7,7 @@ import { brand } from "../../shared/brand";
 import { isSuperseded } from "../../shared/superseded";
 import {
   DOWNLOAD_MESSAGES, isAllowedHopUrl, isAllowedInitialUrl, isValidFileName, parseSums, runDownload,
-  type DownloadDeps, type Hop,
+  type DownloadDeps, type Hop, sha256OfFile,
 } from "../../electron/features/updateDownloadCore";
 
 const FILE = "electron-app-template_1.2.3_amd64.deb";
@@ -101,12 +101,14 @@ describe("runDownload", () => {
 
   it("downloads through an allowed redirect, verifies, and resolves with the path", async () => {
     const o = opts();
-    const path = await runDownload({ open: route(happy()) }, o).promise;
-    expect(path).toBe(join(dir, FILE));
-    expect(Array.from(readFileSync(path))).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    const done = await runDownload({ open: route(happy()) }, o).promise;
+    expect(done.path).toBe(join(dir, FILE));
+    expect(done.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(await sha256OfFile(done.path)).toBe(done.sha256);
+    expect(Array.from(readFileSync(done.path))).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(o.onProgress).toHaveBeenLastCalledWith(7, 7);
     expect(o.onVerifying).toHaveBeenCalledTimes(1);
-    expect(statSync(path).mode & 0o777).toBe(0o644);
+    expect(statSync(done.path).mode & 0o777).toBe(0o644);
     expect(statSync(dir).mode & 0o777).toBe(0o755);
   });
 
@@ -130,7 +132,7 @@ describe("runDownload", () => {
       if (url === SUMS) return ok(sumsText());
       return n++ < 5 ? redirect(`${CDN}/${n}`) : ok(payload);
     };
-    await expect(runDownload({ open: open5 }, opts()).promise).resolves.toBe(join(dir, FILE));
+    await expect(runDownload({ open: open5 }, opts()).promise).resolves.toMatchObject({ path: join(dir, FILE) });
   });
   it("refuses bad initial URLs and file names without opening anything", async () => {
     const open = vi.fn();

@@ -179,7 +179,7 @@ export const downloadStarted = (c: Core): Core => ({ ...c, phase: "downloading",
 export const downloadProgress = (c: Core, received: number, total: number | null): Core => ({ ...c, progress: { received, total } });
 export const downloadVerifying = (c: Core): Core => ({ ...c, phase: "verifying", progress: null });
 export const downloadReady = (c: Core): Core => ({ ...c, phase: "ready", progress: null });
-export const downloadFailed = (c: Core): Core => ({ ...c, phase: "available", progress: null, error: "The download failed. Try again." });
+export const downloadFailed = (c: Core, message = "The download failed. Try again."): Core => ({ ...c, phase: "available", progress: null, error: message });
 export const downloadCancelled = (c: Core): Core => ({ ...c, phase: "available", progress: null, error: null });
 export const installStarted = (c: Core): Core => ({ ...c, phase: "installing", error: null });
 export const installDone = (c: Core): Core => ({ ...c, phase: "installed", error: null });

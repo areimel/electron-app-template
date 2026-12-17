@@ -1,8 +1,10 @@
 import { rmSync } from "node:fs";
 import { net } from "electron";
-import { runDownload, type DownloadOptions, type Hop } from "./updateDownloadCore";
+import { runDownload, type DownloadOptions, type Hop, type Verified } from "./updateDownloadCore";
 
-export interface DownloadJob { promise: Promise<string>; cancel(): void }
+export { sha256OfFile } from "./updateDownloadCore";
+
+export interface DownloadJob { promise: Promise<Verified>; cancel(): void }
 
 /** One request, no redirect followed: a 3xx comes back with its Location and the caller decides. */
 function openHop(url: string, signal: AbortSignal): Promise<Hop> {

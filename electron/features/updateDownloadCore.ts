@@ -1,6 +1,7 @@
 // Pure parts of updateDownload.ts (no electron import, so tests can load them): the URL rules, the
 // SHA256SUMS parser and the download state machine. The network is injected as `open`.
 import { createHash, timingSafeEqual } from "node:crypto";
+import { createReadStream } from "node:fs";
 import { chmod, open as openFile, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { brand } from "../../shared/brand";
@@ -80,7 +81,18 @@ export interface DownloadOptions {
 
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 
-export function runDownload(deps: DownloadDeps, o: DownloadOptions): { promise: Promise<string>; cancel(): void } {
+/** What a finished download hands back: the file and the sha256 it was checked against. */
+export interface Verified { path: string; sha256: string }
+
+/** The sha256 of a file on disk, lower-case hex. The installer step uses it to check the file again. */
+export function sha256OfFile(path: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const hash = createHash("sha256");
+    createReadStream(path).on("data", (c) => hash.update(c)).on("error", reject).on("end", () => resolve(hash.digest("hex")));
+  });
+}
+
+export function runDownload(deps: DownloadDeps, o: DownloadOptions): { promise: Promise<Verified>; cancel(): void } {
   const ctrl = new AbortController();
   let cancelled = false;
   let stalled = false;
@@ -146,7 +158,7 @@ export function runDownload(deps: DownloadDeps, o: DownloadOptions): { promise: 
   const path = join(o.dir, o.fileName);
   let created = false;
 
-  async function run(): Promise<string> {
+  async function run(): Promise<Verified> {
     if (!isValidFileName(o.fileName) || !isAllowedInitialUrl(o.debUrl) || !isAllowedInitialUrl(o.sumsUrl)) {
       throw new DownloadError("blocked");
     }
@@ -181,7 +193,7 @@ export function runDownload(deps: DownloadDeps, o: DownloadOptions): { promise: 
     const want = Buffer.from(expected);
     if (actual.length !== want.length || !timingSafeEqual(actual, want)) throw new DownloadError("mismatch");
     try { await chmod(o.dir, 0o755); await chmod(path, 0o644); } catch { throw new DownloadError("write"); }
-    return path;
+    return { path, sha256: expected };
   }
 
   const promise = run().then(
