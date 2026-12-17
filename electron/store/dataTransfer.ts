@@ -4,6 +4,7 @@ import { brand } from "../../shared/brand";
 import { COLLECTIONS, type CollectionName } from "../../shared/collections";
 import { pickOpenFile, pickSaveFile } from "../features/files";
 import { clearNewsCache } from "../features/news";
+import { clearUpdateCache } from "../features/update";
 import { clearRecents } from "../features/recents";
 import { resetWidgets } from "../features/widgets";
 import { getWindow } from "../window";
@@ -56,5 +57,6 @@ export function resetData(): void {
   resetSettings();
   clearRecents();
   clearNewsCache();
+  clearUpdateCache();
   resetWidgets();
 }

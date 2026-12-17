@@ -8,6 +8,7 @@ import { log } from "./features/logger";
 import { APP_SCHEME_ENTRY, applyDevCsp, registerAppProtocol } from "./features/appProtocol";
 import { registerMediaProtocol, MEDIA_SCHEME_ENTRY, clearServed } from "./features/media";
 import { shutdownTimer } from "./features/timer";
+import { initUpdates, relaunchIfRequested, shutdownUpdates } from "./features/update";
 import { setPreventSleep } from "./features/powerSave";
 import { createTray, hasTray, refreshTray, setTrayWidgets } from "./features/tray";
 import { closeAllWidgets, hasOpenWidgets, initWidgets, onWidgetsChanged, stripWidgetMenus, toggleWidgetsHidden, widgetsHidden } from "./features/widgets";
@@ -25,6 +26,8 @@ function shutdown(): void {
   setPreventSleep(false);
   clearServed();
   shutdownTimer();
+  shutdownUpdates();
+  relaunchIfRequested();   // only after "Restart" in the update flow and a quit nothing held back
 }
 
 /** Last of all, once the windows are gone (will-quit) or on a signal: a page still open could save into it. */
@@ -103,6 +106,7 @@ if (relaunchX11) {
     onMenuRebuilt(stripWidgetMenus);
     buildMenu();
     initWidgets();
+    initUpdates();
     setTrayWidgets({ visible: hasOpenWidgets, hidden: widgetsHidden, toggle: toggleWidgetsHidden });
     onWidgetsChanged(refreshTray);
     const { file } = argvTargets(process.argv, process.cwd());
