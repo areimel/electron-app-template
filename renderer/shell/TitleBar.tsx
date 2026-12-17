@@ -9,6 +9,8 @@ import { IS_MAC } from "../utils/platform";
 import type { AppDefinition } from "../apps/types";
 import { AppMenu } from "./AppMenu";
 import type { HandlerRegistry } from "./handlerRegistry";
+import { UpdateBadge } from "./UpdateBadge";
+import type { UpdateState } from "../../shared/ipc/update";
 import { PinButton } from "./PinButton";
 import { WindowControls } from "./WindowControls";
 
@@ -28,10 +30,12 @@ interface Props {
   commandsEnabled: boolean;
   menuOpen: boolean;
   onMenuOpenChange(open: boolean): void;
+  update: UpdateState | null;
+  onUpdate(): void;
 }
 
 /** In-page header that is the window frame: where you are, the command palette, mode and settings. */
-export function TitleBar({ name, mode, hintOf, paletteKey, onPalette, onSettings, app, registry, commandsEnabled, menuOpen, onMenuOpenChange }: Props) {
+export function TitleBar({ name, mode, hintOf, paletteKey, onPalette, onSettings, app, registry, commandsEnabled, menuOpen, onMenuOpenChange, update, onUpdate }: Props) {
   const { fullscreen, focused } = useWindowFrame();
   const controls = !IS_MAC && !fullscreen;
   return (
@@ -43,6 +47,7 @@ export function TitleBar({ name, mode, hintOf, paletteKey, onPalette, onSettings
           <span>Search commands</span>
           {paletteKey && <Kbd k={paletteKey} />}
         </button>
+        <UpdateBadge state={update} onOpen={onUpdate} />
         <Popover icon={MODE_ICON[mode]} label="Appearance" title={hintOf("shell.cycleMode")} openOnHover panelClassName="titlebar-appearance">
           <p className="titlebar-appearance-head label">Appearance</p>
           <ThemeControls compact />

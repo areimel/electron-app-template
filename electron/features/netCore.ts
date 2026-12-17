@@ -1,5 +1,5 @@
 // Pure parts of net.ts (no electron import, so tests can load them).
-export const NET_HOSTS = ["hacker-news.firebaseio.com"] as const;
+export const NET_HOSTS = ["hacker-news.firebaseio.com", "api.github.com"] as const;
 export const NET_MAX_BYTES = 2 * 1024 * 1024;
 
 export type NetErrorKind = "offline" | "timeout" | "http" | "blocked" | "parse";

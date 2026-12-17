@@ -4,6 +4,7 @@ import { APPS } from "../apps/registry";
 import { Spinner } from "../components/common/Spinner";
 import { ToastHost, useToasts } from "../components/common/Toast";
 import { useSetting } from "../hooks/useSettings";
+import { useUpdate } from "../hooks/useUpdate";
 import { useTheme } from "../theme/useTheme";
 import { CREDITS } from "../utils/credits";
 import { IS_MAC } from "../utils/platform";
@@ -15,6 +16,7 @@ import { ShellProvider, type ShellApi, type ShellInternals, type TitleInfo } fro
 import { ShortcutHelp } from "./ShortcutHelp";
 import { TitleBar } from "./TitleBar";
 import { TitleBlock } from "./TitleBlock";
+import { UpdateDialog } from "./UpdateDialog";
 import { activeCommands, hintFor, keyFor } from "./commandTable";
 import { createHandlerRegistry } from "./handlerRegistry";
 import { fire } from "./ipcSafe";
@@ -37,6 +39,8 @@ export function AppShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [updateOpen, setUpdateOpen] = useState(false);
+  const update = useUpdate();
   const [mode] = useSetting("mode");
 
   const appIndex = route.view === "app" ? APPS.findIndex((a) => a.id === route.appId) : -1;
@@ -45,10 +49,18 @@ export function AppShell() {
   const togglePalette = useCallback(() => setPaletteOpen((v) => !v), []);
   const toggleHelp = useCallback(() => setHelpOpen((v) => !v), []);
   const openMenu = useCallback(() => setMenuOpen(true), []);
-  const commandsEnabled = !paletteOpen && !helpOpen && !confirm.open;
+  const openUpdate = useCallback(() => setUpdateOpen(true), []);
+  const { check: checkNow } = update;
+  const checkUpdates = useCallback(() => {
+    void checkNow().then((s) => {
+      if (s?.release && !s.skipped) setUpdateOpen(true);
+      else toasts.push(s ? "info" : "error", s ? "You have the latest version." : "Could not check for updates.");
+    });
+  }, [checkNow, toasts.push]);
+  const commandsEnabled = !paletteOpen && !helpOpen && !confirm.open && !updateOpen;
 
   useShellCommands({
-    registry, commands, activeApp: app, navigate, togglePalette, toggleHelp, openMenu, commandsEnabled,
+    registry, commands, activeApp: app, navigate, togglePalette, toggleHelp, openMenu, checkUpdates, commandsEnabled,
   });
   useShellEvents({ navigate, confirm: confirm.confirm, guardMessage });
 
@@ -58,8 +70,8 @@ export function AppShell() {
   const hintOf = useCallback((id: string) => hintFor(commands, id, IS_MAC), [commands]);
   const api = useMemo<ShellApi>(() => ({
     route, sheet: appIndex >= 0 ? { index: appIndex, total: APPS.length } : null,
-    navigate, toast: toasts.push, confirm: confirm.confirm, hint: hintOf,
-  }), [route, appIndex, navigate, toasts.push, confirm.confirm, hintOf]);
+    navigate, toast: toasts.push, confirm: confirm.confirm, hint: hintOf, openUpdate,
+  }), [route, appIndex, navigate, toasts.push, confirm.confirm, hintOf, openUpdate]);
   const internals = useMemo<ShellInternals>(() => ({ registry, setTitleInfo, setGuard }), [registry, setGuard]);
 
   const logError = (e: Error) => fire(() => window.app.invoke("log:write", "error", `${name}: ${e.stack ?? e.message}`.slice(0, 2000)), "Writing the log");
@@ -84,6 +96,7 @@ export function AppShell() {
           name={name} mode={mode} hintOf={hintOf} paletteKey={keyFor(commands, "shell.palette")} onPalette={togglePalette}
           onSettings={() => navigate({ type: "settings" })}
           app={app} registry={registry} commandsEnabled={commandsEnabled} menuOpen={menuOpen} onMenuOpenChange={setMenuOpen}
+          update={update.state} onUpdate={openUpdate}
         />
         {route.view !== "home" && <Rail apps={APPS} route={route} hintOf={hintOf} navigate={navigate} />}
         <main className="shell-content" id="content">{content}</main>
@@ -92,6 +105,7 @@ export function AppShell() {
         </footer>
         {paletteOpen && <CommandPalette commands={runnable} onRun={(id) => registry.run(id)} onClose={() => setPaletteOpen(false)} />}
         {helpOpen && <ShortcutHelp commands={commands} onClose={() => setHelpOpen(false)} />}
+        {updateOpen && <UpdateDialog update={update} onClose={() => setUpdateOpen(false)} />}
         {confirm.node}
         <ToastHost items={toasts.items} onDismiss={toasts.dismiss} />
       </div>

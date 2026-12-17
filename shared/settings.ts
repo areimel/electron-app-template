@@ -13,6 +13,8 @@ export interface Settings {
   closeToTray: boolean;      // default false
   notifications: boolean;    // default true
   keepOnTop: boolean;        // window stays above others; default false (not possible on Wayland)
+  autoCheckUpdates: boolean; // look for a newer release at start and once a day; default true
+  skippedVersion: string | null;   // a release the user chose to skip (x.y.z); null = none
 }
 // file settings.json = { version, values }. Adding a key with a default needs no bump: an older file simply
 // lacks it and heals to the default. Bump only when a stored key changes meaning, with a migration here.
@@ -20,6 +22,8 @@ export const SETTINGS_VERSION = 1;
 
 const MODES: readonly ModeSetting[] = ["system", "light", "dark"];
 const HEX = /^#[0-9a-fA-F]{6}$/;
+/** A plain release version, x.y.z (no pre-release part: the updater ignores pre-releases). */
+export const VERSION = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
 
 export function defaultSettings(): Settings {     // theme/mode from brand
   const theme: ThemeId = isThemeId(brand.defaultTheme) ? brand.defaultTheme : "blueprint";
@@ -28,6 +32,7 @@ export function defaultSettings(): Settings {     // theme/mode from brand
     mode: brand.defaultMode,
     lightContrast: "hard", darkContrast: "hard",
     accent: null, closeToTray: false, notifications: true, keepOnTop: false,
+    autoCheckUpdates: true, skippedVersion: null,
   };
 }
 
@@ -48,6 +53,9 @@ export function healSettingsPatch(raw: unknown): Partial<Settings> {
   if (typeof raw.closeToTray === "boolean") out.closeToTray = raw.closeToTray;
   if (typeof raw.notifications === "boolean") out.notifications = raw.notifications;
   if (typeof raw.keepOnTop === "boolean") out.keepOnTop = raw.keepOnTop;
+  if (typeof raw.autoCheckUpdates === "boolean") out.autoCheckUpdates = raw.autoCheckUpdates;
+  if (raw.skippedVersion === null) out.skippedVersion = null;
+  else if (typeof raw.skippedVersion === "string" && VERSION.test(raw.skippedVersion)) out.skippedVersion = raw.skippedVersion;
   return out;
 }
 

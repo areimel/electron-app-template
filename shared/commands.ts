@@ -23,6 +23,7 @@ export const SHELL_COMMANDS: readonly CommandSpec[] = [
   { id: "shell.toggleWidgets", label: "Hide or show widgets", group: "View", accelerator: "CmdOrCtrl+Shift+D" },
   { id: "shell.menu", label: "Open menu", group: "View", accelerator: "F10", palette: false },
   { id: "shell.home", label: "Go to home", group: "Go", accelerator: "CmdOrCtrl+Shift+H" },
+  { id: "shell.checkUpdates", label: "Check for updates", group: "Help", accelerator: "CmdOrCtrl+Shift+U" },
   { id: "shell.shortcuts", label: "Keyboard shortcuts", group: "Help", keys: ["?"] },
 ];
 

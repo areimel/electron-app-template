@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Update notices: the app checks GitHub for a newer release at start and once a day, shows a chip in the title bar and a dialog with the release notes, and says so once in a notification. Settings > About has a status line, "Check for updates" and a switch for the automatic check; Ctrl+Shift+U checks from anywhere; "Skip this version" quiets one release
+- On a Linux `.deb` install the dialog can download the new `.deb`, check its checksum, install it after a system password prompt and restart the app; Windows and macOS open the releases page, other Linux builds show the install command to copy
+- New guide `docs/guides/updates.md`: pointing the updater at your own releases, trying it with `APP_UPDATE_FEED`, and removing it
 - Desktop widgets: small frameless windows outside the main window, turned on in Settings > Widgets. Five come with the template: Clock, Timer, System meters, Tasks and News headlines. Each keeps its position, can sit above or below other windows, be locked in place, and be made see-through; a right-click or the `…` button opens its menu
 - Widgets keep running when the main window is closed; the tray and the command "Hide or show widgets" (Ctrl+Shift+D) put them away and bring them back
 - Widgets need X11 for position, layers, all workspaces and opacity: on Wayland Settings shows those options disabled with the reason (the "Use X11" switch is in Behaviour)

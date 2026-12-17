@@ -31,7 +31,7 @@ test.describe("seeded JSON profile", () => {
     let { page } = await launch();
     await expect.poll(() => countOf(page, "notes")).toBe(5);
     const files = migrated(profile);
-    expect(files).toHaveLength(COLLECTIONS.length);
+    expect(files).toHaveLength(COLLECTIONS.length + 1);   // + settings.json, which every e2e profile carries (autoCheckUpdates off)
     const mtimes = files.map((f) => statSync(join(profile, f)).mtimeMs);
 
     ({ page } = await relaunch("app-template://open/notes"));

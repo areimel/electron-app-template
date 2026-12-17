@@ -21,6 +21,7 @@ interface Options {
   togglePalette(): void;
   toggleHelp(): void;
   openMenu(): void;
+  checkUpdates(): void;
   /** False while a dialog owns the keyboard: neither keys nor menu accelerators run commands then. */
   commandsEnabled: boolean;
 }
@@ -30,7 +31,7 @@ interface Options {
  * (`menu:command`), and the palette (which calls `registry.run`). Also tells the native menu which app is active.
  */
 export function useShellCommands(o: Options): void {
-  const { registry, commands, activeApp, navigate, togglePalette, toggleHelp, openMenu } = o;
+  const { registry, commands, activeApp, navigate, togglePalette, toggleHelp, openMenu, checkUpdates } = o;
   const [mode, setMode] = useSetting("mode");
   const [keepOnTop, setKeepOnTop] = useSetting("keepOnTop");
   const { canKeepOnTop } = useWindowFrame();
@@ -44,6 +45,7 @@ export function useShellCommands(o: Options): void {
       "shell.palette": togglePalette,
       "shell.shortcuts": toggleHelp,
       "shell.menu": openMenu,
+      "shell.checkUpdates": checkUpdates,
       "shell.cycleMode": () => setMode(nextMode(mode)),
       "shell.fullscreen": () => fire(() => window.app.invoke("window:toggle-fullscreen"), "Toggling fullscreen"),
     };
@@ -52,7 +54,7 @@ export function useShellCommands(o: Options): void {
     handlers["shell.toggleWidgets"] = () => { void widgets.setHidden(!widgetsHidden).catch(() => {}); };
     for (const a of APPS) handlers[`go.${a.id}`] = () => navigate({ type: "open", appId: a.id });
     return registry.register(handlers);
-  }, [registry, navigate, togglePalette, toggleHelp, openMenu, mode, setMode, canKeepOnTop, keepOnTop, setKeepOnTop, widgets.setHidden, widgetsHidden]);
+  }, [registry, navigate, togglePalette, toggleHelp, openMenu, checkUpdates, mode, setMode, canKeepOnTop, keepOnTop, setKeepOnTop, widgets.setHidden, widgetsHidden]);
 
   useShortcuts(commands, registry.table, o.commandsEnabled);
 

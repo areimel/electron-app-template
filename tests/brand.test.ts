@@ -20,6 +20,12 @@ describe("brand matches package.json", () => {
     expect(pkg.author).toBe(brand.author);
     expect(pkg.homepage).toBe(brand.links.website);
   });
+  it("repo, source and releases links name the same GitHub repository", () => {
+    expect(brand.repo).toMatch(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/);
+    expect(brand.links.source).toBe(`https://github.com/${brand.repo}`);
+    expect(brand.links.releases).toBe(`https://github.com/${brand.repo}/releases`);
+    expect(brand.installCommand).toMatch(/^curl -fsSL https:\/\/\S+\/install\.sh \| bash$/);
+  });
   it("repository points at the source link", () => {
     expect(pkg.repository.url.replace(/\.git$/, "")).toBe(brand.links.source);
   });

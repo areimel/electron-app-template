@@ -2,9 +2,16 @@
 
 These are outlines of what each missing feature takes, written from reading this codebase and general knowledge of Electron. None of it has been built or tested here. Treat each as a starting point to check, not as instructions.
 
-## Auto-update
+## Auto-update beyond the `.deb` updater
 
-Apps update themselves by downloading a newer build from a feed (usually GitHub Releases). With electron-builder the usual package is `electron-updater`, plus a `publish` entry in `electron-builder.yml`, an update check in main (`features/updater.ts`) and a "restart to update" prompt that goes through the shell (a new `app:` channel or event). Gotcha: updating needs signed builds on macOS and is far smoother signed on Windows, and Linux support depends on the package format (check which targets your `electron-updater` version can update; a plain `.deb` installed through `install.sh` is updated by installing a new one). Also decide what happens to the close guard when an update restarts the app.
+An updater is built for one case: a Linux `.deb` install that checks GitHub Releases, downloads the file, verifies its sha256 and installs it through `pkexec` and `apt-get` (`updates.md`). What is not built:
+
+- **The `electron-updater` route.** It would give differential downloads and a feed other than GitHub's API, at the cost of a `publish` entry in `electron-builder.yml`, update metadata files (`latest-linux.yml` and the like) in every release, and a restart prompt that goes through the shell. Gotcha: Linux support depends on the package format (check which targets your `electron-updater` version can update before choosing it over the built `.deb` route).
+- **Windows and macOS.** They only get the releases page. In-app installing there needs signed builds (macOS requires them; Windows is far smoother with them) and a different install step per system; see Code signing below.
+- **Signing.** The only integrity check is the sha256 from the `SHA256SUMS` of the same release, which catches a damaged download but not a compromised release. A signature (a signed apt repository, a detached signature checked against a key built into the app) is the next step.
+- **Delta updates, staged roll-outs and a pre-release channel.** The app always downloads the whole file and ignores pre-releases.
+
+Also decide, in any design, what happens to the close guard when an update restarts the app: the built updater restarts through the guard, so unsaved work still asks first.
 
 ## Multiple windows
 

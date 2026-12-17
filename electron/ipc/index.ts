@@ -8,7 +8,8 @@ import { register as system } from "./system";
 import { register as news } from "./news";
 import { register as player } from "./player";
 import { register as widgets } from "./widgets";
+import { register as update } from "./update";
 
 export function registerIpc(): void {
-  for (const register of [app, data, settings, editor, clipboard, timer, system, news, player, widgets]) register();
+  for (const register of [app, data, settings, editor, clipboard, timer, system, news, player, widgets, update]) register();
 }
